@@ -1,0 +1,3637 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Pandita Arcade - Niveles 1-100, Misiones y Coronas</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #0f1612;
+      color: #f4f7f2;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      user-select: none;
+    }
+    .game-wrapper {
+      position: relative;
+      width: 480px;
+      height: 640px;
+    }
+    canvas {
+      display: block;
+      width: 480px;
+      height: 640px;
+      background: #1a2e21;
+      border: 3px solid #69b578;
+      border-radius: 12px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+    }
+    .menu-hud-btn {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1.5px solid rgba(255, 224, 102, 0.75);
+      background: rgba(10, 15, 12, 0.48);
+      color: #ffe066;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      z-index: 7;
+      letter-spacing: 0.3px;
+    }
+    .menu-hud-btn:hover {
+      background: rgba(255, 224, 102, 0.2);
+    }
+    .menu-hud-btn:active {
+      transform: translateY(1px);
+    }
+    .menu-hud-btn.hidden {
+      display: none;
+    }
+    .skill-hud {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 34px;
+      display: flex;
+      gap: 4px;
+      z-index: 7;
+      max-width: 310px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .skill-hud.hidden {
+      display: none;
+    }
+    .skill-use-btn {
+      min-width: 42px;
+      height: 32px;
+      padding: 0 5px;
+      border-radius: 8px;
+      border: 1.5px solid rgba(255, 212, 59, 0.65);
+      background: rgba(12, 20, 15, 0.82);
+      color: #ffd43b;
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+    }
+    .skill-use-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      border-color: rgba(255, 255, 255, 0.16);
+      color: #94a3b8;
+    }
+    .move-arrow-btn {
+      position: absolute;
+      bottom: 34px;
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      background: rgba(12, 20, 15, 0.78);
+      color: #ffffff;
+      font-size: 17px;
+      font-weight: 900;
+      cursor: pointer;
+      z-index: 7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+    }
+    .move-arrow-btn.left-arrow {
+      left: 24px;
+    }
+    .move-arrow-btn.right-arrow {
+      right: 24px;
+    }
+    .move-arrow-btn:active {
+      background: rgba(55, 178, 77, 0.8);
+      transform: translateY(1px);
+    }
+    .move-arrow-btn.hidden {
+      display: none;
+    }
+    .attack-pad-btn {
+      position: absolute;
+      right: 18px;
+      bottom: 78px;
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 9px;
+      border: 1.5px solid rgba(255, 212, 59, 0.85);
+      background: rgba(18, 28, 22, 0.85);
+      color: #ffd43b;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.25px;
+      cursor: pointer;
+      z-index: 7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+    }
+    .attack-pad-btn:active {
+      transform: translateY(1px);
+      background: rgba(255, 212, 59, 0.22);
+    }
+    .attack-pad-btn.hidden {
+      display: none;
+    }
+
+    .pause-modal {
+      position: absolute;
+      inset: 0;
+      border-radius: 12px;
+      background: rgba(8, 14, 10, 0.82);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 12;
+      padding: 20px;
+    }
+    .pause-modal.hidden {
+      display: none;
+    }
+    .pause-card {
+      width: 100%;
+      max-width: 320px;
+      background: #142219;
+      border: 2px solid #8ce99a;
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.7);
+      text-align: center;
+    }
+    .pause-card h2 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      color: #ffe066;
+    }
+    .pause-card p {
+      margin: 0 0 14px;
+      font-size: 12px;
+      color: #b7d4be;
+    }
+    .pause-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .btn-continue {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #69db7c 0%, #37b24d 100%);
+      color: #09170c;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-restart {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #ffe066 0%, #f59f00 100%);
+      color: #211602;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-exit-menu {
+      width: 100%;
+      padding: 10px;
+      border: 1.5px solid #69b578;
+      border-radius: 10px;
+      background: #1b2f23;
+      color: #e6fcf5;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .intro-modal {
+      position: absolute;
+      inset: 0;
+      border-radius: 12px;
+      background: rgba(8, 14, 10, 0.84);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 11;
+      padding: 18px;
+    }
+    .intro-modal.hidden {
+      display: none;
+    }
+    .intro-card {
+      width: 100%;
+      max-width: 390px;
+      background: #132118;
+      border: 2px solid #ffd43b;
+      border-radius: 14px;
+      padding: 16px 18px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.75);
+    }
+    .intro-card h2 {
+      margin: 0 0 4px;
+      font-size: 20px;
+      color: #8ce99a;
+      text-align: center;
+    }
+    .intro-sub {
+      margin: 0 0 10px;
+      font-size: 12px;
+      color: #d3f9d8;
+      text-align: center;
+    }
+    .intro-list {
+      margin: 0 0 12px;
+      padding-left: 18px;
+      font-size: 12px;
+      color: #e6fcf5;
+      line-height: 1.45;
+    }
+    .intro-list li {
+      margin-bottom: 5px;
+    }
+    .intro-list b {
+      color: #ffe066;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      border-radius: 12px;
+      background: rgba(11, 19, 14, 0.96);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px 16px;
+      z-index: 10;
+    }
+    .overlay.hidden {
+      display: none;
+    }
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .title-box h1 {
+      margin: 0;
+      font-size: 20px;
+      color: #8ce99a;
+      letter-spacing: 0.4px;
+    }
+    .title-box p {
+      margin: 2px 0 0;
+      font-size: 11px;
+      color: #b7d4be;
+    }
+    .wallet-pill {
+      background: rgba(255, 212, 59, 0.14);
+      border: 1.5px solid #ffd43b;
+      color: #ffd43b;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .char-level-box {
+      margin-top: 7px;
+      background: rgba(0, 0, 0, 0.36);
+      border: 1px solid rgba(140, 233, 154, 0.35);
+      border-radius: 9px;
+      padding: 6px 10px;
+    }
+    .char-level-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #ffe066;
+      margin-bottom: 4px;
+    }
+    .exp-bar-track {
+      width: 100%;
+      height: 7px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .exp-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #51cf66 0%, #ffd43b 100%);
+      transition: width 0.2s ease;
+    }
+    .field-group {
+      margin-top: 7px;
+    }
+    .field-group label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #d3f9d8;
+      margin-bottom: 3px;
+    }
+    .field-group input {
+      width: 100%;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 2px solid #4c8a5e;
+      background: #16241b;
+      color: #ffffff;
+      font-size: 13px;
+      outline: none;
+      user-select: text;
+    }
+    .field-group input:focus {
+      border-color: #8ce99a;
+    }
+    .bear-picker {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 3px;
+    }
+    .bear-btn {
+      padding: 5px 6px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.05);
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .bear-btn.active {
+      background: #2f9e44;
+      border-color: #8ce99a;
+      color: #ffffff;
+    }
+    .menu-screens-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .btn-screen {
+      padding: 7px 6px;
+      border-radius: 9px;
+      border: 1.5px solid rgba(140, 233, 154, 0.45);
+      background: rgba(255, 255, 255, 0.06);
+      color: #e6fcf5;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+    }
+    .btn-screen:hover {
+      border-color: #ffd43b;
+      background: rgba(255, 212, 59, 0.1);
+      color: #ffd43b;
+    }
+    .section-title {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #ffd43b;
+      margin: 8px 0 4px;
+    }
+    .grid-2col {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      max-height: 485px;
+      overflow-y: auto;
+      padding-right: 4px;
+      margin-top: 9px;
+    }
+    .card-box {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: 10px;
+      padding: 8px 9px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .card-box.unlocked,
+    .card-box.done {
+      border-color: rgba(140, 233, 154, 0.6);
+      background: rgba(55, 178, 77, 0.14);
+    }
+    .card-title {
+      color: #f8fafc;
+      font-size: 11.5px;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+    .card-sub {
+      color: #b7d4be;
+      font-size: 10px;
+      line-height: 1.3;
+      margin-top: 2px;
+    }
+    .title-equip-btn {
+      width: 100%;
+      padding: 5px 8px;
+      border-radius: 8px;
+      border: none;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      background: #4dabf7;
+      color: #071929;
+      white-space: nowrap;
+    }
+    .title-equip-btn.active {
+      background: #51cf66;
+      color: #09210d;
+    }
+    .title-equip-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      background: rgba(255, 255, 255, 0.12);
+      color: #cbd5e1;
+    }
+    .reward-tag {
+      color: #ffd43b;
+      font-weight: 800;
+      white-space: nowrap;
+      font-size: 10.5px;
+      background: rgba(0, 0, 0, 0.28);
+      border-radius: 7px;
+      padding: 4px 7px;
+      text-align: center;
+    }
+    .reward-tag.completed {
+      color: #8ce99a;
+      background: rgba(55, 178, 77, 0.22);
+    }
+    .scores-box {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      padding: 6px 9px;
+      max-height: 104px;
+      overflow-y: auto;
+    }
+    .score-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      padding: 2.5px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .score-row:last-child {
+      border-bottom: none;
+    }
+    .score-name {
+      color: #f8fafc;
+      font-weight: 600;
+    }
+    .score-meta {
+      color: #ffd43b;
+      font-weight: 700;
+    }
+    .score-empty {
+      font-size: 11px;
+      color: #94a3b8;
+      text-align: center;
+      padding: 5px 0;
+    }
+    .btn-row {
+      display: flex;
+      gap: 9px;
+      margin-top: 8px;
+    }
+    .btn-play {
+      flex: 1.4;
+      padding: 9px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #69db7c 0%, #37b24d 100%);
+      color: #0b190e;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #237032;
+    }
+    .btn-shop {
+      flex: 1;
+      padding: 9px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #ffe066 0%, #f59f00 100%);
+      color: #211602;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #b87400;
+    }
+    .btn-secondary {
+      width: 100%;
+      padding: 9px;
+      border: 1.5px solid #69b578;
+      border-radius: 10px;
+      background: #1a2e21;
+      color: #e6fcf5;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-play:active, .btn-shop:active, .btn-secondary:active, .btn-screen:active {
+      transform: translateY(2px);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin: 7px 0 5px;
+    }
+    .tab-btn {
+      padding: 6px 4px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.05);
+      color: #cbd5e1;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: #37b24d;
+      color: #ffffff;
+      border-color: #8ce99a;
+    }
+
+    .subtabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 6px;
+    }
+    .subtabs.hidden {
+      display: none;
+    }
+    .subtab-btn {
+      padding: 3.5px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 212, 59, 0.28);
+      background: rgba(255, 255, 255, 0.04);
+      color: #d3f9d8;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .subtab-btn.active {
+      background: rgba(255, 212, 59, 0.22);
+      border-color: #ffd43b;
+      color: #ffd43b;
+    }
+
+    .preview-showcase {
+      display: grid;
+      grid-template-columns: 142px 1fr;
+      gap: 10px;
+      align-items: center;
+      background: rgba(0, 0, 0, 0.38);
+      border: 1.5px solid rgba(140, 233, 154, 0.35);
+      border-radius: 11px;
+      padding: 7px 9px;
+      margin-bottom: 6px;
+    }
+    .preview-stage {
+      position: relative;
+      width: 142px;
+      height: 112px;
+      border-radius: 9px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: linear-gradient(180deg, #1b3626 0%, #2c543b 76%, #4e9a3e 76%, #3b2818 82%);
+    }
+    #previewCanvas {
+      display: block;
+      width: 142px;
+      height: 112px;
+    }
+    .preview-badge {
+      position: absolute;
+      bottom: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0, 0, 0, 0.75);
+      color: #ffd43b;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .preview-details {
+      font-size: 10.5px;
+      color: #d3f9d8;
+      line-height: 1.32;
+    }
+    .preview-details strong {
+      color: #ffffff;
+    }
+
+    .shop-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      max-height: 196px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .grid-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 5px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: 9px;
+      padding: 6px 8px;
+      transition: border-color 0.12s ease, background 0.12s ease;
+    }
+    .grid-card.locked-item {
+      opacity: 0.72;
+      border-style: dashed;
+    }
+    .grid-card:hover {
+      border-color: #ffd43b;
+      background: rgba(255, 212, 59, 0.08);
+    }
+    .grid-card-top {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .mini-item-canvas {
+      width: 34px;
+      height: 34px;
+      border-radius: 7px;
+      flex-shrink: 0;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: block;
+    }
+    .grid-info strong {
+      display: block;
+      font-size: 11.5px;
+      color: #ffffff;
+      line-height: 1.2;
+    }
+    .grid-info span {
+      display: block;
+      font-size: 10px;
+      color: #94a3b8;
+      line-height: 1.22;
+      margin-top: 2px;
+    }
+    .req-badge {
+      display: inline-block;
+      margin-top: 3px;
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #ffd43b;
+    }
+    .req-badge.ok {
+      color: #8ce99a;
+    }
+    .shop-action {
+      width: 100%;
+      padding: 5px 7px;
+      border-radius: 7px;
+      border: none;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-buy {
+      background: #ffd43b;
+      color: #1f1502;
+    }
+    .btn-buy:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .btn-equip {
+      background: #4dabf7;
+      color: #071929;
+    }
+    .btn-equipped {
+      background: #51cf66;
+      color: #09210d;
+    }
+
+    .info {
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: #b7d4be;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-wrapper">
+    <canvas id="juego" width="480" height="640"></canvas>
+
+    <button id="hudMenuBtn" class="menu-hud-btn hidden" type="button" title="Pausar / Menú (Esc)">☰ MENÚ</button>
+
+    <div id="skillHud" class="skill-hud hidden">
+      <button id="useMagnetBtn" class="skill-use-btn" type="button" disabled title="Imán [1]">🧲 x0</button>
+      <button id="useSlowBtn" class="skill-use-btn" type="button" disabled title="Cámara Lenta [2]">⏳ x0</button>
+      <button id="useDoubleBtn" class="skill-use-btn" type="button" disabled title="Bonus Doble [3]">🎋 x0</button>
+      <button id="useShieldSkillBtn" class="skill-use-btn" type="button" disabled title="Escudo [4]">🛡️ x0</button>
+      <button id="useShockBtn" class="skill-use-btn" type="button" disabled title="Onda de Choque [5]">⚡ x0</button>
+    </div>
+
+    <button id="touchLeftBtn" class="move-arrow-btn left-arrow hidden" type="button" title="Mover izquierda">←</button>
+    <button id="touchRightBtn" class="move-arrow-btn right-arrow hidden" type="button" title="Mover derecha">→</button>
+
+    <button id="touchAtkBtn" class="attack-pad-btn hidden" type="button" title="Atacar (Espacio o J)">⚔️ ATAQUE</button>
+
+    <div id="introModal" class="intro-modal hidden">
+      <div class="intro-card">
+        <h2>¿CÓMO SE JUEGA?</h2>
+        <p class="intro-sub">Guía rápida antes de empezar tu partida</p>
+        <ul class="intro-list">
+          <li><b>Moverse:</b> Usa <b>← / →</b> (o <b>A / D</b> o las flechas en pantalla).</li>
+          <li><b>EXP y Nivel (hasta Nv.100):</b> Jugando ganas experiencia (250 EXP para subir de Nv.1 a Nv.2) y desbloqueas ropa cada 5 niveles y coronas cada 10 niveles.</li>
+          <li><b>Misiones y recompensas:</b> Completa misiones para ganar monedas (hasta <b>50 🪙</b> por misión).</li>
+          <li><b>Habilidades consumibles (máx. 5):</b> Cada uso resta 1 carga real. Usa <b>1-5</b> o los botones inferiores.</li>
+        </ul>
+        <button id="startAfterIntroBtn" class="btn-continue" type="button">¡ENTENDIDO, JUGAR!</button>
+      </div>
+    </div>
+
+    <div id="pauseModal" class="pause-modal hidden">
+      <div class="pause-card">
+        <h2>JUEGO EN PAUSA</h2>
+        <p>El tiempo está detenido. Elige cómo continuar:</p>
+        <div class="pause-actions">
+          <button id="pauseContinueBtn" class="btn-continue" type="button">▶ CONTINUAR</button>
+          <button id="pauseRestartBtn" class="btn-restart" type="button">↻ REINICIAR</button>
+          <button id="pauseExitMenuBtn" class="btn-exit-menu" type="button">🏠 VOLVER AL MENÚ</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="menuOverlay" class="overlay">
+      <div>
+        <div class="top-bar">
+          <div class="title-box">
+            <h1>PANDITA ARCADE</h1>
+            <p id="activeTitleSubtitle">Título: Novato del Bambú</p>
+          </div>
+          <div id="menuCoinsBadge" class="wallet-pill">🪙 0</div>
+        </div>
+
+        <div class="char-level-box">
+          <div class="char-level-top">
+            <span id="menuCharLevelText">⭐ Personaje Nv. 1 / 100</span>
+            <span id="menuCharExpText">0 / 250 EXP</span>
+          </div>
+          <div class="exp-bar-track">
+            <div id="menuCharExpBar" class="exp-bar-fill"></div>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="playerNameInput">Tu nombre de jugador</label>
+          <input
+            id="playerNameInput"
+            type="text"
+            maxlength="18"
+            placeholder="Escribe tu nombre"
+          />
+        </div>
+
+        <div class="field-group">
+          <label>Elige tu oso</label>
+          <div id="bearPicker" class="bear-picker">
+            <button class="bear-btn active" data-bear="panda" type="button">🐼 Panda</button>
+            <button class="bear-btn" data-bear="polar" type="button">🐻‍❄️ Oso Polar</button>
+            <button class="bear-btn" data-bear="pardo" type="button">🐻 Oso Pardo</button>
+          </div>
+        </div>
+
+        <div class="menu-screens-row">
+          <button id="openTitlesBtn" class="btn-screen" type="button">🏷️ TÍTULOS</button>
+          <button id="openMissionsBtn" class="btn-screen" type="button">📜 MISIONES</button>
+          <button id="openAchievementsBtn" class="btn-screen" type="button">🎖️ LOGROS</button>
+        </div>
+
+        <div class="section-title">Tabla de puntajes registrados</div>
+        <div id="scoresList" class="scores-box"></div>
+      </div>
+
+      <div class="btn-row">
+        <button id="openShopBtn" class="btn-shop" type="button">🛍️ TIENDA</button>
+        <button id="startBtn" class="btn-play" type="button">¡EMPEZAR A JUGAR!</button>
+      </div>
+    </div>
+
+    <div id="titlesOverlay" class="overlay hidden">
+      <div>
+        <div class="top-bar">
+          <div class="title-box">
+            <h1>TÍTULOS</h1>
+            <p id="titlesScreenSubtitle">Elige y equipa tu título</p>
+          </div>
+          <div id="titlesCoinsBadge" class="wallet-pill">🪙 0</div>
+        </div>
+
+        <div id="titlesList" class="grid-2col"></div>
+      </div>
+
+      <button id="backFromTitlesBtn" class="btn-secondary" type="button">← VOLVER AL MENÚ</button>
+    </div>
+
+    <div id="missionsOverlay" class="overlay hidden">
+      <div>
+        <div class="top-bar">
+          <div class="title-box">
+            <h1>MISIONES</h1>
+            <p>Recompensas de monedas según dificultad (máx. 50 🪙)</p>
+          </div>
+          <div id="missionsCoinsBadge" class="wallet-pill">🪙 0</div>
+        </div>
+
+        <div id="missionsList" class="grid-2col"></div>
+      </div>
+
+      <button id="backFromMissionsBtn" class="btn-secondary" type="button">← VOLVER AL MENÚ</button>
+    </div>
+
+    <div id="achievementsOverlay" class="overlay hidden">
+      <div>
+        <div class="top-bar">
+          <div class="title-box">
+            <h1>LOGROS</h1>
+            <p>Cada logro completado te da 5 monedas</p>
+          </div>
+          <div id="achievementsCoinsBadge" class="wallet-pill">🪙 0</div>
+        </div>
+
+        <div id="achievementsList" class="grid-2col"></div>
+      </div>
+
+      <button id="backFromAchievementsBtn" class="btn-secondary" type="button">← VOLVER AL MENÚ</button>
+    </div>
+
+    <div id="shopOverlay" class="overlay hidden">
+      <div>
+        <div class="top-bar">
+          <div class="title-box">
+            <h1>TIENDA</h1>
+            <p id="shopSubtitle">Ropa cada 5 niveles · Coronas cada 10 niveles (hasta Nv.100)</p>
+          </div>
+          <div id="shopCoinsBadge" class="wallet-pill">🪙 0</div>
+        </div>
+
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="vestuario" type="button">Vestuario</button>
+          <button class="tab-btn" data-tab="armaduras" type="button">Armaduras</button>
+          <button class="tab-btn" data-tab="armas" type="button">Armas</button>
+          <button class="tab-btn" data-tab="habilidades" type="button">Habilidades</button>
+        </div>
+
+        <div id="vestuarioSubtabs" class="subtabs">
+          <button class="subtab-btn active" data-sub="all" type="button">Todo</button>
+          <button class="subtab-btn" data-sub="shirt" type="button">Camisas</button>
+          <button class="subtab-btn" data-sub="pants" type="button">Pantalones</button>
+          <button class="subtab-btn" data-sub="cape" type="button">Capas</button>
+          <button class="subtab-btn" data-sub="hat" type="button">Sombreros y Coronas</button>
+        </div>
+
+        <div class="preview-showcase">
+          <div class="preview-stage">
+            <canvas id="previewCanvas" width="142" height="112"></canvas>
+            <div id="previewTag" class="preview-badge">Vista previa</div>
+          </div>
+          <div id="equippedSummary" class="preview-details"></div>
+        </div>
+
+        <div id="shopItemsList" class="shop-grid"></div>
+      </div>
+
+      <button id="backFromShopBtn" class="btn-secondary" type="button">← VOLVER AL MENÚ</button>
+    </div>
+  </div>
+
+  <div class="info">
+    <b>←/→</b>: Mover · <b>1-5</b>: Habilidades (máx. 5) · <b>Espacio/J</b>: Atacar · <b>M</b>: Silenciar · <b>R</b>: Reiniciar · <b>Esc</b>: Pausa/Menú
+  </div>
+
+  <script>
+    const GROUND_Y = 536;
+    const PANDITA_Y = 498;
+    const ACHIEVEMENT_REWARD = 5;
+    const MAX_SKILL_CHARGES = 5;
+    const MAX_CHAR_LEVEL = 100;
+
+    const canvas = document.getElementById("juego");
+    const ctx = canvas.getContext("2d");
+
+    const previewCanvas = document.getElementById("previewCanvas");
+    const pctx = previewCanvas.getContext("2d");
+    const previewTagEl = document.getElementById("previewTag");
+
+    const hudMenuBtn = document.getElementById("hudMenuBtn");
+    const skillHudEl = document.getElementById("skillHud");
+    const useMagnetBtn = document.getElementById("useMagnetBtn");
+    const useSlowBtn = document.getElementById("useSlowBtn");
+    const useDoubleBtn = document.getElementById("useDoubleBtn");
+    const useShieldSkillBtn = document.getElementById("useShieldSkillBtn");
+    const useShockBtn = document.getElementById("useShockBtn");
+
+    const touchLeftBtn = document.getElementById("touchLeftBtn");
+    const touchRightBtn = document.getElementById("touchRightBtn");
+    const touchAtkBtn = document.getElementById("touchAtkBtn");
+
+    const introModal = document.getElementById("introModal");
+    const startAfterIntroBtn = document.getElementById("startAfterIntroBtn");
+
+    const pauseModal = document.getElementById("pauseModal");
+    const pauseContinueBtn = document.getElementById("pauseContinueBtn");
+    const pauseRestartBtn = document.getElementById("pauseRestartBtn");
+    const pauseExitMenuBtn = document.getElementById("pauseExitMenuBtn");
+
+    const menuOverlay = document.getElementById("menuOverlay");
+    const titlesOverlay = document.getElementById("titlesOverlay");
+    const missionsOverlay = document.getElementById("missionsOverlay");
+    const achievementsOverlay = document.getElementById("achievementsOverlay");
+    const shopOverlay = document.getElementById("shopOverlay");
+
+    const menuCharLevelText = document.getElementById("menuCharLevelText");
+    const menuCharExpText = document.getElementById("menuCharExpText");
+    const menuCharExpBar = document.getElementById("menuCharExpBar");
+
+    const playerNameInput = document.getElementById("playerNameInput");
+    const activeTitleSubtitleEl = document.getElementById("activeTitleSubtitle");
+    const titlesScreenSubtitleEl = document.getElementById("titlesScreenSubtitle");
+    const shopSubtitleEl = document.getElementById("shopSubtitle");
+
+    const openTitlesBtn = document.getElementById("openTitlesBtn");
+    const openMissionsBtn = document.getElementById("openMissionsBtn");
+    const openAchievementsBtn = document.getElementById("openAchievementsBtn");
+    const backFromTitlesBtn = document.getElementById("backFromTitlesBtn");
+    const backFromMissionsBtn = document.getElementById("backFromMissionsBtn");
+    const backFromAchievementsBtn = document.getElementById("backFromAchievementsBtn");
+
+    const titlesListEl = document.getElementById("titlesList");
+    const missionsListEl = document.getElementById("missionsList");
+    const achievementsListEl = document.getElementById("achievementsList");
+    const scoresListEl = document.getElementById("scoresList");
+    const startBtn = document.getElementById("startBtn");
+    const openShopBtn = document.getElementById("openShopBtn");
+    const backFromShopBtn = document.getElementById("backFromShopBtn");
+    const shopItemsListEl = document.getElementById("shopItemsList");
+    const vestuarioSubtabsEl = document.getElementById("vestuarioSubtabs");
+
+    const menuCoinsBadge = document.getElementById("menuCoinsBadge");
+    const titlesCoinsBadge = document.getElementById("titlesCoinsBadge");
+    const missionsCoinsBadge = document.getElementById("missionsCoinsBadge");
+    const achievementsCoinsBadge = document.getElementById("achievementsCoinsBadge");
+    const shopCoinsBadge = document.getElementById("shopCoinsBadge");
+    const equippedSummaryEl = document.getElementById("equippedSummary");
+
+    const RECORDS_KEY = "pandita_arcade_records_v1";
+    const LAST_NAME_KEY = "pandita_arcade_last_name_v1";
+    const PROFILE_PREFIX = "pandita_arcade_profile_v4_";
+
+    // EXP requerida para subir de `level` a `level + 1`.
+    // Nivel 1 -> 2 requiere exactamente 250 EXP.
+    function getExpNeededForLevel(level) {
+      if (level >= MAX_CHAR_LEVEL) return 0;
+      return Math.round(250 + (level - 1) * 65 + Math.pow(level - 1, 1.55) * 18);
+    }
+
+    function normalizeCharacterProgress(charData) {
+      const d = charData && typeof charData === "object" ? charData : {};
+      let level = Math.max(1, Math.min(MAX_CHAR_LEVEL, Math.floor(Number(d.level) || 1)));
+      let exp = Math.max(0, Math.floor(Number(d.exp) || 0));
+
+      while (level < MAX_CHAR_LEVEL) {
+        const needed = getExpNeededForLevel(level);
+        if (exp >= needed) {
+          exp -= needed;
+          level++;
+        } else {
+          break;
+        }
+      }
+      if (level >= MAX_CHAR_LEVEL) {
+        level = MAX_CHAR_LEVEL;
+        exp = 0;
+      }
+      return { level, exp };
+    }
+
+    const TITULOS = [
+      { id: "titulo_novato", name: "Novato del Bambú", reqText: "Disponible desde el inicio" },
+      { id: "titulo_cumbres", name: "Cazador de Cumbres", reqText: "Logro: Alcanza el Nivel 2" },
+      { id: "titulo_estelar", name: "Guardián Estelar", reqText: "Logro: Alcanza el Nivel 3" },
+      { id: "titulo_selva", name: "Señor de la Selva", reqText: "Logro: Alcanza el Nivel 4" },
+      { id: "titulo_filo", name: "Maestro del Filo", reqText: "Logro: Compra tu primer arma" },
+      { id: "titulo_leyenda", name: "Leyenda de las Alturas", reqText: "Logro: Junta 100 monedas" },
+      { id: "titulo_sombras", name: "Maestro de las Sombras", reqText: "Logro: Corta 5 peligros con arma" },
+      { id: "titulo_tormentas", name: "Domador de Tormentas", reqText: "Logro: Alcanza el Nivel 5" },
+      { id: "titulo_alba", name: "Guardia del Alba", reqText: "Logro: Atrapa 50 bambúes en 1 partida" },
+      { id: "titulo_forjador", name: "Forjador de Filos", reqText: "Logro: Equipa 3 piezas a la vez" },
+      { id: "titulo_soberano", name: "Soberano de Pandita", reqText: "Logro: Junta 250 monedas" }
+    ];
+
+    // Recompensas escalonadas por dificultad: máximo 50 monedas
+    const MISIONES = [
+      { id: "m_bambu", title: "Cosecha de Bambú", sub: "Atrapa 20 bambúes en una partida", reward: 10 },
+      { id: "m_racha", title: "Racha Imparable", sub: "Consigue una racha de 5 aciertos seguidos", reward: 15 },
+      { id: "m_cumbres", title: "Ascenso a Cumbres", sub: "Llega a 500 puntos (Nivel 2)", reward: 15 },
+      { id: "m_arma", title: "Preparación de Combate", sub: "Compra un arma en la tienda", reward: 20 },
+      { id: "m_cortes", title: "Cazador de Peligros", sub: "Corta 3 peligros con arma en 1 partida", reward: 25 },
+      { id: "m_racha_10", title: "Racha Maestra", sub: "Alcanza una racha de 10 aciertos seguidos", reward: 30 },
+      { id: "m_selva", title: "Travesía Carmesí", sub: "Llega a 2500 puntos (Nivel 4)", reward: 35 },
+      { id: "m_monedas_run", title: "Cazador de Monedas", sub: "Junta 100 monedas en tu cartera", reward: 35 },
+      { id: "m_cosecha_alta", title: "Cosecha Abundante", sub: "Atrapa 50 bambúes en una partida", reward: 40 },
+      { id: "m_muralla", title: "Muralla de Acero", sub: "Equipa una armadura y usa un escudo", reward: 45 },
+      { id: "m_tormenta", title: "Domina la Tormenta", sub: "Llega a 4000 puntos (Nivel 5) · Máx. recompensa", reward: 50 }
+    ];
+
+    const LOGROS = [
+      { id: "bambu_20", title: "20 bambúes en 1 partida", sub: "Atrapa 20 bambúes en una sola carrera" },
+      { id: "nivel_2", title: "Alcanza el Nivel 2", sub: "Llega a 500 puntos (Atardecer en Cumbres)" },
+      { id: "nivel_3", title: "Alcanza el Nivel 3", sub: "Llega a 1500 puntos (Noche Estrellada)" },
+      { id: "nivel_4", title: "Alcanza el Nivel 4", sub: "Llega a 2500 puntos (Selva Carmesí)" },
+      { id: "primer_arma", title: "Compra tu primer arma", sub: "Adquiere un arma en la tienda" },
+      { id: "cien_monedas", title: "Junta 100 monedas", sub: "Acumula al menos 100 monedas en tu cartera" },
+      { id: "bambu_50", title: "50 bambúes en 1 partida", sub: "Atrapa 50 bambúes en una sola carrera" },
+      { id: "cortes_5", title: "Corta 5 peligros con arma", sub: "Destruye 5 peligros usando tu arma" },
+      { id: "nivel_5", title: "Alcanza el Nivel 5", sub: "Llega a 4000 puntos (Nevado de las Alturas)" },
+      { id: "equipo_3", title: "Equipa 3 piezas a la vez", sub: "Ten equipados al menos 3 objetos en tu oso" },
+      { id: "doscientas_cincuenta_monedas", title: "Junta 250 monedas", sub: "Acumula al menos 250 monedas en tu cartera" }
+    ];
+
+    const OSOS = {
+      panda: {
+        id: "panda",
+        label: "Panda",
+        furLight: "#ffffff",
+        furDark: "#181b1e",
+        belly: "#f8fafc",
+        band: "#181b1e",
+        eyeWhite: "#ffffff",
+        nose: "#181b1e"
+      },
+      polar: {
+        id: "polar",
+        label: "Oso Polar",
+        furLight: "#f8fafc",
+        furDark: "#dce6f2",
+        belly: "#ffffff",
+        band: "#e2e8f0",
+        eyeWhite: "#ffffff",
+        nose: "#334155"
+      },
+      pardo: {
+        id: "pardo",
+        label: "Oso Pardo",
+        furLight: "#9c6644",
+        furDark: "#582f0e",
+        belly: "#b07d62",
+        band: "#7f4f24",
+        eyeWhite: "#ffffff",
+        nose: "#3c1e08"
+      }
+    };
+
+    // Ropa exclusiva cada 5 niveles + Coronas exclusivas cada 10 niveles (hasta Nivel 100)
+    const TIENDA_SECCIONES = {
+      vestuario: [
+        // Base de vestuario
+        { id: "shirt_vest_red", slot: "top", sub: "shirt", reqLevel: 1, name: "Camisa Chaleco", price: 25, desc: "Ajuste ligero para correr", color: "#fa5252", accent: "#ffe3e3" },
+        { id: "shirt_hoodie_blue", slot: "top", sub: "shirt", reqLevel: 1, name: "Camisa Sudadera", price: 65, desc: "Abrigo suave con franja", color: "#228be6", accent: "#d0ebff" },
+        { id: "pants_blue", slot: "pants", sub: "pants", reqLevel: 1, name: "Pantalón Azul", price: 25, desc: "Clásico y resistente", color: "#339af0", accent: "#d0ebff" },
+        { id: "pants_olive", slot: "pants", sub: "pants", reqLevel: 1, name: "Pantalón Oliva", price: 50, desc: "Tono de campo y aventura", color: "#74b816", accent: "#ebfbee" },
+        { id: "cape_red", slot: "cape", sub: "cape", reqLevel: 1, name: "Capa Roja", price: 50, desc: "Capa amplia a ambos lados", color: "#e03131", accent: "#ffd43b" },
+        { id: "hat_cap_green", slot: "hat", sub: "hat", reqLevel: 1, name: "Gorrita Verde", price: 25, desc: "Estilo fresco del bosque", color: "#40c057", accent: "#d3f9d8", hatStyle: "cap" },
+        { id: "hat_straw", slot: "hat", sub: "hat", reqLevel: 1, name: "Sombrero de Paja", price: 60, desc: "Sombra para las cumbres", color: "#fcc419", accent: "#e8590c", hatStyle: "straw" },
+
+        // Ropa exclusiva cada 5 niveles (5, 15, 25, 35, 45, 55, 65, 75, 85, 95)
+        { id: "hat_cap_ranger_nv5", slot: "hat", sub: "hat", reqLevel: 5, exclusiveTag: "Exclusivo Nv.5", name: "Gorra del Sendero", price: 55, desc: "Visera de explorador de bambú", color: "#20c997", accent: "#ffe066", hatStyle: "cap" },
+        { id: "pants_jade_nv15", slot: "pants", sub: "pants", reqLevel: 15, exclusiveTag: "Exclusivo Nv.15", name: "Pantalón Esmeralda", price: 95, desc: "Costura reforzada con broche jade", color: "#0ca678", accent: "#ffd43b" },
+        { id: "shirt_crimson_nv25", slot: "top", sub: "shirt", reqLevel: 25, exclusiveTag: "Exclusivo Nv.25", name: "Túnica Carmesí", price: 140, desc: "Tejido fino de alto rango", color: "#c92a2a", accent: "#ffd43b" },
+        { id: "cape_aurora_nv35", slot: "cape", sub: "cape", reqLevel: 35, exclusiveTag: "Exclusivo Nv.35", name: "Capa Aurora", price: 185, desc: "Capa violeta con ribete dorado", color: "#7048e8", accent: "#99e9f2" },
+        { id: "hat_sunhat_nv45", slot: "hat", sub: "hat", reqLevel: 45, exclusiveTag: "Exclusivo Nv.45", name: "Sombrero Solar", price: 220, desc: "Ala amplia dorada de cumbre", color: "#f59f00", accent: "#fff9db", hatStyle: "straw" },
+        { id: "pants_royal_nv55", slot: "pants", sub: "pants", reqLevel: 55, exclusiveTag: "Exclusivo Nv.55", name: "Pantalón Imperial", price: 260, desc: "Corte noble con filo celeste", color: "#1c7ed6", accent: "#ffd43b" },
+        { id: "shirt_astral_nv65", slot: "top", sub: "shirt", reqLevel: 65, exclusiveTag: "Exclusivo Nv.65", name: "Casaca Astral", price: 310, desc: "Traje de élite con destellos", color: "#364fc7", accent: "#ffe066" },
+        { id: "cape_celestial_nv75", slot: "cape", sub: "cape", reqLevel: 75, exclusiveTag: "Exclusivo Nv.75", name: "Capa Celestial", price: 360, desc: "Manto turquesa de gran porte", color: "#0b7285", accent: "#ffe066" },
+        { id: "shirt_mythic_nv85", slot: "top", sub: "shirt", reqLevel: 85, exclusiveTag: "Exclusivo Nv.85", name: "Túnica del Alba", price: 420, desc: "Vestimenta ceremonial dorada", color: "#e67700", accent: "#ffffff" },
+        { id: "cape_sovereign_nv95", slot: "cape", sub: "cape", reqLevel: 95, exclusiveTag: "Exclusivo Nv.95", name: "Manto del Maestro", price: 490, desc: "Manto real antes de la cima", color: "#a61e4d", accent: "#ffd43b" },
+
+        // Coronas exclusivas cada 10 niveles (10 a 100), cada vez más elaboradas
+        { id: "crown_nv10", slot: "hat", sub: "hat", reqLevel: 10, crownTier: 1, exclusiveTag: "Corona Nv.10", name: "Corona de Bronce Real", price: 90, desc: "Primera corona real (Nv.10)", color: "#d97706", accent: "#fde68a", hatStyle: "crown" },
+        { id: "crown_nv20", slot: "hat", sub: "hat", reqLevel: 20, crownTier: 2, exclusiveTag: "Corona Nv.20", name: "Corona de Plata Noble", price: 145, desc: "Más alta y brillante que la de Nv.10", color: "#ced4da", accent: "#74c0fc", hatStyle: "crown" },
+        { id: "crown_nv30", slot: "hat", sub: "hat", reqLevel: 30, crownTier: 3, exclusiveTag: "Corona Nv.30", name: "Corona Dorada de Cumbre", price: 200, desc: "Oro puro con gemas rubí (Nv.30)", color: "#ffd43b", accent: "#ff6b6b", hatStyle: "crown" },
+        { id: "crown_nv40", slot: "hat", sub: "hat", reqLevel: 40, crownTier: 4, exclusiveTag: "Corona Nv.40", name: "Corona Esmeralda", price: 255, desc: "Puntas afiladas con brillo jade (Nv.40)", color: "#fcc419", accent: "#51cf66", hatStyle: "crown" },
+        { id: "crown_nv50", slot: "hat", sub: "hat", reqLevel: 50, crownTier: 5, exclusiveTag: "Corona Nv.50", name: "Corona Zafiro Real", price: 320, desc: "Mitad de camino: zafiro y oro (Nv.50)", color: "#ffd43b", accent: "#339af0", hatStyle: "crown" },
+        { id: "crown_nv60", slot: "hat", sub: "hat", reqLevel: 60, crownTier: 6, exclusiveTag: "Corona Nv.60", name: "Corona Amatista Imperial", price: 385, desc: "Diseño majestuoso amatista (Nv.60)", color: "#ffe066", accent: "#cc5de8", hatStyle: "crown" },
+        { id: "crown_nv70", slot: "hat", sub: "hat", reqLevel: 70, crownTier: 7, exclusiveTag: "Corona Nv.70", name: "Corona Solar Radiante", price: 450, desc: "Rayos dorados de alta gloria (Nv.70)", color: "#ffd43b", accent: "#ff922b", hatStyle: "crown" },
+        { id: "crown_nv80", slot: "hat", sub: "hat", reqLevel: 80, crownTier: 8, exclusiveTag: "Corona Nv.80", name: "Corona Diamante Estelar", price: 530, desc: "Destellos cristalinos superiores (Nv.80)", color: "#fff3bf", accent: "#66d9e8", hatStyle: "crown" },
+        { id: "crown_nv90", slot: "hat", sub: "hat", reqLevel: 90, crownTier: 9, exclusiveTag: "Corona Nv.90", name: "Corona Imperial Carmesí", price: 620, desc: "Prestigio supremo antes del Nv.100", color: "#ffd43b", accent: "#f03e3e", hatStyle: "crown" },
+        { id: "crown_nv100", slot: "hat", sub: "hat", reqLevel: 100, crownTier: 10, exclusiveTag: "Corona Máxima Nv.100", name: "Corona Soberana del Nivel 100", price: 750, desc: "La corona definitiva: superior a todas", color: "#ffe066", accent: "#ff6b6b", gemAlt: "#51cf66", hatStyle: "crown" }
+      ],
+      armaduras: [
+        { id: "armor_wood", slot: "armor", reqLevel: 1, name: "Pechera de Corteza", price: 45, desc: "Protección natural de bambú", color: "#8d5b4c", accent: "#e6ccb2" },
+        { id: "armor_cumbres", slot: "armor", reqLevel: 1, name: "Armadura de Cumbres", price: 95, desc: "Placas cálidas de montaña", color: "#e67700", accent: "#fff3bf" },
+        { id: "armor_jade_nv15", slot: "armor", reqLevel: 15, exclusiveTag: "Exclusivo Nv.15", name: "Coraza de Jade", price: 175, desc: "Placas verdes de bambú antiguo", color: "#0ca678", accent: "#c3fae8" },
+        { id: "armor_gold_nv35", slot: "armor", reqLevel: 35, exclusiveTag: "Exclusivo Nv.35", name: "Armadura Solar", price: 240, desc: "Brillo dorado de élite", color: "#f59f00", accent: "#fff9db" },
+        { id: "armor_crimson_nv65", slot: "armor", reqLevel: 65, exclusiveTag: "Exclusivo Nv.65", name: "Placas Carmesí", price: 350, desc: "Blindaje de alta resistencia", color: "#c92a2a", accent: "#ffd43b" },
+        { id: "armor_sovereign_nv90", slot: "armor", reqLevel: 90, exclusiveTag: "Exclusivo Nv.90", name: "Égida Soberana", price: 520, desc: "Blindaje legendario de alto nivel", color: "#364fc7", accent: "#ffe066" }
+      ],
+      armas: [
+        { id: "weapon_sword_wood", slot: "weapon", reqLevel: 1, name: "Espada de Madera", price: 35, desc: "Tajo rápido (Espacio/J)", color: "#d9480f", blade: "#e9ecef", kind: "sword" },
+        { id: "weapon_sword_bamboo", slot: "weapon", reqLevel: 1, name: "Espada de Bambú", price: 80, desc: "Filo verde con empuñadura oro", color: "#ffd43b", blade: "#69db7c", kind: "sword" },
+        { id: "weapon_spear_bamboo", slot: "weapon", reqLevel: 5, exclusiveTag: "Exclusivo Nv.5", name: "Lanza de Bambú", price: 110, desc: "Estocada de mayor alcance", color: "#5c940d", blade: "#a9e34b", kind: "spear" },
+        { id: "weapon_spear_sun_nv25", slot: "weapon", reqLevel: 25, exclusiveTag: "Exclusivo Nv.25", name: "Lanza del Alba", price: 175, desc: "Punta dorada de cumbre", color: "#e8590c", blade: "#ffe066", kind: "spear" },
+        { id: "weapon_sword_star_nv50", slot: "weapon", reqLevel: 50, exclusiveTag: "Exclusivo Nv.50", name: "Espada Estelar", price: 260, desc: "Hoja azul luminosa", color: "#fcc419", blade: "#74c0fc", kind: "sword" },
+        { id: "weapon_sword_crimson_nv80", slot: "weapon", reqLevel: 80, exclusiveTag: "Exclusivo Nv.80", name: "Espada Carmesí", price: 410, desc: "Filo ardiente de leyenda", color: "#ffd43b", blade: "#ff6b6b", kind: "sword" }
+      ],
+      habilidades: [
+        {
+          id: "skill_magnet",
+          slot: "skill",
+          skillKey: "magnet",
+          reqLevel: 1,
+          name: "Imán de Monedas",
+          price: 5,
+          desc: "Gasta 1 carga al usar (máx. 5): atrae monedas 7s [1]",
+          color: "#fa5252",
+          accent: "#ffe3e3"
+        },
+        {
+          id: "skill_slow",
+          slot: "skill",
+          skillKey: "slow",
+          reqLevel: 1,
+          name: "Cámara Lenta",
+          price: 30,
+          desc: "Gasta 1 carga al usar (máx. 5): frena caída 6s [2]",
+          color: "#7950f2",
+          accent: "#e5dbff"
+        },
+        {
+          id: "skill_double",
+          slot: "skill",
+          skillKey: "double",
+          reqLevel: 1,
+          name: "Bonus Doble",
+          price: 30,
+          desc: "Gasta 1 carga al usar (máx. 5): puntos y racha x2 7s [3]",
+          color: "#12b886",
+          accent: "#c3fae8"
+        },
+        {
+          id: "skill_shield",
+          slot: "skill",
+          skillKey: "shield",
+          reqLevel: 1,
+          name: "Escudo Instantáneo",
+          price: 20,
+          desc: "Gasta 1 carga al usar (máx. 5): activa escudo [4]",
+          color: "#339af0",
+          accent: "#d0ebff"
+        },
+        {
+          id: "skill_shock",
+          slot: "skill",
+          skillKey: "shock",
+          reqLevel: 1,
+          name: "Onda de Choque",
+          price: 35,
+          desc: "Gasta 1 carga al usar (máx. 5): limpia peligros [5]",
+          color: "#f59f00",
+          accent: "#fff3bf"
+        }
+      ]
+    };
+
+    const ALL_ITEMS = [
+      ...TIENDA_SECCIONES.vestuario,
+      ...TIENDA_SECCIONES.armaduras,
+      ...TIENDA_SECCIONES.armas,
+      ...TIENDA_SECCIONES.habilidades
+    ];
+
+    function clampCharge(val) {
+      const n = Number(val);
+      if (!Number.isFinite(n) || n <= 0) return 0;
+      return Math.min(MAX_SKILL_CHARGES, Math.floor(n));
+    }
+
+    function findItemById(id) {
+      if (!id) return null;
+      return ALL_ITEMS.find((it) => it.id === id) || null;
+    }
+
+    function normalizeEquipped(eq) {
+      const e = eq || {};
+      return {
+        hat: e.hat || null,
+        cape: e.cape || null,
+        top: e.top || null,
+        pants: e.pants || null,
+        armor: e.armor || null,
+        weapon: e.weapon || e.sword || null
+      };
+    }
+
+    function normalizeSkills(sk) {
+      const s = sk && typeof sk === "object" ? sk : {};
+      return {
+        magnet: clampCharge(s.magnet),
+        slow: clampCharge(s.slow),
+        double: clampCharge(s.double),
+        shield: clampCharge(s.shield),
+        shock: clampCharge(s.shock)
+      };
+    }
+
+    function getUnlockedTitles(achievementsArr) {
+      const ach = Array.isArray(achievementsArr) ? achievementsArr : [];
+      const list = ["titulo_novato"];
+      if (ach.includes("nivel_2")) list.push("titulo_cumbres");
+      if (ach.includes("nivel_3")) list.push("titulo_estelar");
+      if (ach.includes("nivel_4")) list.push("titulo_selva");
+      if (ach.includes("primer_arma")) list.push("titulo_filo");
+      if (ach.includes("cien_monedas")) list.push("titulo_leyenda");
+      if (ach.includes("cortes_5")) list.push("titulo_sombras");
+      if (ach.includes("nivel_5")) list.push("titulo_tormentas");
+      if (ach.includes("bambu_50")) list.push("titulo_alba");
+      if (ach.includes("equipo_3")) list.push("titulo_forjador");
+      if (ach.includes("doscientas_cincuenta_monedas")) list.push("titulo_soberano");
+      return list;
+    }
+
+    function loadProfile(name) {
+      const cleanKey = ((name || "Jugador").trim() || "Jugador").toLowerCase();
+      const key = PROFILE_PREFIX + cleanKey;
+
+      const fallback = {
+        bearType: "panda",
+        coins: 0,
+        charProgress: { level: 1, exp: 0 },
+        owned: [],
+        skills: { magnet: 0, slow: 0, double: 0, shield: 0, shock: 0 },
+        achievements: [],
+        missionsCompleted: [],
+        equippedTitle: "titulo_novato",
+        equipped: { hat: null, cape: null, top: null, pants: null, armor: null, weapon: null }
+      };
+
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        const bearValid = parsed.bearType && OSOS[parsed.bearType] ? parsed.bearType : "panda";
+        const achValid = Array.isArray(parsed.achievements) ? parsed.achievements : [];
+        const misValid = Array.isArray(parsed.missionsCompleted) ? parsed.missionsCompleted : [];
+        const unlockedTi = getUnlockedTitles(achValid);
+        const titleValid = parsed.equippedTitle && unlockedTi.includes(parsed.equippedTitle)
+          ? parsed.equippedTitle
+          : "titulo_novato";
+
+        return {
+          bearType: bearValid,
+          coins: Math.max(0, Math.floor(Number(parsed.coins) || 0)),
+          charProgress: normalizeCharacterProgress(parsed.charProgress),
+          owned: Array.isArray(parsed.owned) ? parsed.owned : [],
+          skills: normalizeSkills(parsed.skills),
+          achievements: achValid,
+          missionsCompleted: misValid,
+          equippedTitle: titleValid,
+          equipped: normalizeEquipped(parsed.equipped)
+        };
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function saveProfile(name, profile) {
+      try {
+        profile.skills = normalizeSkills(profile.skills);
+        profile.charProgress = normalizeCharacterProgress(profile.charProgress);
+        const cleanKey = ((name || "Jugador").trim() || "Jugador").toLowerCase();
+        localStorage.setItem(PROFILE_PREFIX + cleanKey, JSON.stringify(profile));
+      } catch (e) {}
+    }
+
+    function getCharacterLevel() {
+      playerProfile.charProgress = normalizeCharacterProgress(playerProfile.charProgress);
+      return playerProfile.charProgress.level;
+    }
+
+    function renderCharacterLevelUI() {
+      const prog = normalizeCharacterProgress(playerProfile.charProgress);
+      playerProfile.charProgress = prog;
+      if (prog.level >= MAX_CHAR_LEVEL) {
+        menuCharLevelText.textContent = "👑 Personaje Nv. 100 / 100 (MÁX)";
+        menuCharExpText.textContent = "NIVEL MÁXIMO";
+        menuCharExpBar.style.width = "100%";
+      } else {
+        const needed = getExpNeededForLevel(prog.level);
+        const pct = Math.max(0, Math.min(100, (prog.exp / needed) * 100));
+        menuCharLevelText.textContent = "⭐ Personaje Nv. " + prog.level + " / 100";
+        menuCharExpText.textContent = prog.exp + " / " + needed + " EXP";
+        menuCharExpBar.style.width = pct.toFixed(1) + "%";
+      }
+    }
+
+    function gainCharacterExp(amount) {
+      const add = Math.max(0, Math.floor(Number(amount) || 0));
+      if (add <= 0) return;
+      const before = normalizeCharacterProgress(playerProfile.charProgress);
+      let level = before.level;
+      let exp = before.exp + add;
+      let leveledUp = false;
+
+      while (level < MAX_CHAR_LEVEL) {
+        const needed = getExpNeededForLevel(level);
+        if (exp >= needed) {
+          exp -= needed;
+          level++;
+          leveledUp = true;
+        } else {
+          break;
+        }
+      }
+      if (level >= MAX_CHAR_LEVEL) {
+        level = MAX_CHAR_LEVEL;
+        exp = 0;
+      }
+
+      playerProfile.charProgress = { level, exp };
+      saveProfile(currentPlayer, playerProfile);
+      renderCharacterLevelUI();
+
+      if (leveledUp && screenState === "playing" && !gameOver) {
+        sfx.nivel();
+        spawnPopup(pandita.x, pandita.y - 46, "¡SUBISTE A NV." + level + "!", "#8ce99a");
+      }
+    }
+
+    function getActiveTitleLabel() {
+      const ti = TITULOS.find((t) => t.id === playerProfile.equippedTitle);
+      return ti ? ti.name : "Novato del Bambú";
+    }
+
+    function renderTitlesUI() {
+      const unlocked = getUnlockedTitles(playerProfile.achievements);
+      if (!unlocked.includes(playerProfile.equippedTitle)) {
+        playerProfile.equippedTitle = "titulo_novato";
+      }
+      const activeTitle = getActiveTitleLabel();
+      activeTitleSubtitleEl.textContent = "Título: " + activeTitle;
+      titlesScreenSubtitleEl.textContent = "Título activo: " + activeTitle;
+
+      titlesListEl.innerHTML = TITULOS.map((item) => {
+        const isUnlocked = unlocked.includes(item.id);
+        const isEquipped = playerProfile.equippedTitle === item.id;
+        return (
+          '<div class="card-box ' + (isUnlocked ? "unlocked" : "") + '">' +
+          "<div>" +
+          '<div class="card-title">🏷️ ' + escapeHtml(item.name) + "</div>" +
+          '<div class="card-sub">' + escapeHtml(item.reqText) + "</div>" +
+          "</div>" +
+          '<button class="title-equip-btn ' + (isEquipped ? "active" : "") + '" data-title-id="' + item.id + '" ' + (isUnlocked ? "" : "disabled") + ' type="button">' +
+          (isEquipped ? "Equipado ✓" : isUnlocked ? "Equipar título" : "Bloqueado") +
+          "</button>" +
+          "</div>"
+        );
+      }).join("");
+    }
+
+    titlesListEl.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-title-id]");
+      if (!btn || btn.disabled) return;
+      const tId = btn.dataset.titleId;
+      const unlocked = getUnlockedTitles(playerProfile.achievements);
+      if (!unlocked.includes(tId)) return;
+      playerProfile.equippedTitle = tId;
+      saveProfile(currentPlayer, playerProfile);
+      sfx.bambu(2);
+      renderTitlesUI();
+    });
+
+    function renderMissionsUI() {
+      const doneList = playerProfile.missionsCompleted || [];
+      missionsListEl.innerHTML = MISIONES.map((m) => {
+        const done = doneList.includes(m.id);
+        const cappedReward = Math.min(50, m.reward);
+        return (
+          '<div class="card-box ' + (done ? "done" : "") + '">' +
+          "<div>" +
+          '<div class="card-title">' + (done ? "✓ " : "📜 ") + escapeHtml(m.title) + "</div>" +
+          '<div class="card-sub">' + escapeHtml(m.sub) + "</div>" +
+          "</div>" +
+          '<span class="reward-tag ' + (done ? "completed" : "") + '">' +
+          (done ? "COMPLETADA ✓ (+" + cappedReward + " 🪙)" : "Recompensa: +" + cappedReward + " 🪙") +
+          "</span>" +
+          "</div>"
+        );
+      }).join("");
+    }
+
+    function completeMission(missionId) {
+      if (!playerProfile.missionsCompleted) playerProfile.missionsCompleted = [];
+      if (playerProfile.missionsCompleted.includes(missionId)) return;
+      const mis = MISIONES.find((m) => m.id === missionId);
+      if (!mis) return;
+
+      const reward = Math.min(50, Math.max(0, Number(mis.reward) || 0));
+      playerProfile.missionsCompleted.push(missionId);
+      playerProfile.coins += reward;
+      if (screenState === "playing") {
+        runCoins += reward;
+      }
+      saveProfile(currentPlayer, playerProfile);
+      updateWalletsUI();
+      renderMissionsUI();
+      checkCoinAchievements();
+
+      if (screenState === "playing" && !gameOver) {
+        sfx.nivel();
+        spawnPopup(pandita.x, pandita.y - 54, "MISIÓN: +" + reward + " 🪙", "#ffd43b");
+      }
+    }
+
+    function evaluateLiveMissions() {
+      if (bambooCaughtInRun >= 20) completeMission("m_bambu");
+      if (bambooCaughtInRun >= 50) completeMission("m_cosecha_alta");
+      if (combo >= 5) completeMission("m_racha");
+      if (combo >= 10) completeMission("m_racha_10");
+      if (score >= 500 || currentLevel.nivel >= 2) completeMission("m_cumbres");
+      if (score >= 2500 || currentLevel.nivel >= 4) completeMission("m_selva");
+      if (score >= 4000 || currentLevel.nivel >= 5) completeMission("m_tormenta");
+      if (hazardsCutInRun >= 3) completeMission("m_cortes");
+      if (playerProfile.coins >= 100) completeMission("m_monedas_run");
+      if (playerProfile.equipped.armor && hasShield) completeMission("m_muralla");
+      if (playerProfile.owned.some((id) => id.startsWith("weapon_"))) completeMission("m_arma");
+    }
+
+    function drawCrownByTier(tctx, item, yOffset) {
+      const tier = item.crownTier || 1;
+      const w = 13 + tier * 0.75;
+      const h = 13 + tier * 1.15;
+      const baseY = yOffset !== undefined ? yOffset : -12;
+
+      tctx.save();
+      tctx.translate(0, baseY);
+
+      tctx.fillStyle = item.color;
+      tctx.strokeStyle = item.accent;
+      tctx.lineWidth = tier >= 5 ? 2.2 : 1.6;
+
+      tctx.beginPath();
+      tctx.moveTo(-w, 0);
+      tctx.lineTo(-w * 1.1, -h * 0.72);
+      tctx.lineTo(-w * 0.48, -h * 0.35);
+      if (tier >= 3) {
+        tctx.lineTo(-w * 0.24, -h * 0.85);
+        tctx.lineTo(0, -h * 0.45);
+        tctx.lineTo(w * 0.24, -h * 0.85);
+      } else {
+        tctx.lineTo(0, -h);
+      }
+      tctx.lineTo(w * 0.48, -h * 0.35);
+      tctx.lineTo(w * 1.1, -h * 0.72);
+      tctx.lineTo(w, 0);
+      tctx.closePath();
+      tctx.fill();
+      tctx.stroke();
+
+      // Banda inferior de la corona
+      tctx.fillStyle = item.accent;
+      tctx.fillRect(-w * 0.92, -3, w * 1.84, 3);
+
+      // Gemas según nivel de corona
+      tctx.fillStyle = item.accent;
+      tctx.beginPath();
+      tctx.arc(0, -h * 0.25, 2.2 + Math.min(2, tier * 0.2), 0, Math.PI * 2);
+      tctx.fill();
+
+      if (tier >= 4) {
+        tctx.fillStyle = item.gemAlt || "#ffffff";
+        tctx.beginPath();
+        tctx.arc(-w * 0.55, -h * 0.22, 1.8, 0, Math.PI * 2);
+        tctx.arc(w * 0.55, -h * 0.22, 1.8, 0, Math.PI * 2);
+        tctx.fill();
+      }
+
+      // Halo estelar para coronas altas (Nv.70+)
+      if (tier >= 7) {
+        tctx.strokeStyle = "#fff9db";
+        tctx.lineWidth = 1.4;
+        tctx.beginPath();
+        tctx.arc(0, -h * 0.65, w * 0.75, Math.PI * 1.15, Math.PI * 1.85);
+        tctx.stroke();
+      }
+
+      tctx.restore();
+    }
+
+    function drawMiniItemIcon(miniCanvas, item) {
+      const mctx = miniCanvas.getContext("2d");
+      mctx.clearRect(0, 0, miniCanvas.width, miniCanvas.height);
+      mctx.save();
+      mctx.translate(17, 18);
+
+      if (item.slot === "skill") {
+        mctx.fillStyle = item.color;
+        mctx.beginPath();
+        mctx.arc(0, 0, 11, 0, Math.PI * 2);
+        mctx.fill();
+        mctx.strokeStyle = item.accent;
+        mctx.lineWidth = 1.6;
+        mctx.stroke();
+        mctx.fillStyle = "#ffffff";
+        mctx.font = "bold 9.5px system-ui, sans-serif";
+        mctx.textAlign = "center";
+        mctx.textBaseline = "middle";
+        const tag =
+          item.skillKey === "magnet" ? "1" :
+          item.skillKey === "slow" ? "2" :
+          item.skillKey === "double" ? "x2" :
+          item.skillKey === "shield" ? "4" : "5";
+        mctx.fillText(tag, 0, 0.5);
+      } else if (item.slot === "hat") {
+        if (item.hatStyle === "straw") {
+          mctx.fillStyle = item.color;
+          mctx.beginPath();
+          mctx.ellipse(0, 3, 13, 3.5, 0, 0, Math.PI * 2);
+          mctx.fill();
+          mctx.beginPath();
+          mctx.arc(0, 2, 7, Math.PI, 0);
+          mctx.fill();
+          mctx.strokeStyle = item.accent;
+          mctx.lineWidth = 1.6;
+          mctx.beginPath();
+          mctx.moveTo(-7, 1);
+          mctx.lineTo(7, 1);
+          mctx.stroke();
+        } else if (item.hatStyle === "crown") {
+          mctx.scale(0.75, 0.75);
+          drawCrownByTier(mctx, item, 6);
+        } else {
+          mctx.fillStyle = item.color;
+          mctx.beginPath();
+          mctx.arc(0, 1, 9, Math.PI, 0);
+          mctx.fill();
+          mctx.fillRect(-1, -1, 12, 3);
+          mctx.strokeStyle = item.accent;
+          mctx.lineWidth = 1.2;
+          mctx.strokeRect(-4, -5, 8, 2);
+        }
+      } else if (item.slot === "top") {
+        mctx.fillStyle = item.color;
+        mctx.strokeStyle = item.accent;
+        mctx.lineWidth = 1.4;
+        mctx.beginPath();
+        mctx.moveTo(-6, -8);
+        mctx.lineTo(-12, -3);
+        mctx.lineTo(-9, 2);
+        mctx.lineTo(-7, 0);
+        mctx.lineTo(-7, 9);
+        mctx.lineTo(7, 9);
+        mctx.lineTo(7, 0);
+        mctx.lineTo(9, 2);
+        mctx.lineTo(12, -3);
+        mctx.lineTo(6, -8);
+        mctx.closePath();
+        mctx.fill();
+        mctx.stroke();
+        mctx.fillStyle = "#142118";
+        mctx.beginPath();
+        mctx.arc(0, -8, 3.2, 0, Math.PI);
+        mctx.fill();
+      } else if (item.slot === "pants") {
+        mctx.fillStyle = item.color;
+        mctx.strokeStyle = item.accent;
+        mctx.lineWidth = 1.3;
+        mctx.beginPath();
+        mctx.rect(-8, -8, 16, 5);
+        mctx.rect(-8, -3, 6.5, 12);
+        mctx.rect(1.5, -3, 6.5, 12);
+        mctx.fill();
+        mctx.stroke();
+      } else if (item.slot === "cape") {
+        mctx.fillStyle = item.color;
+        mctx.strokeStyle = item.accent;
+        mctx.lineWidth = 1.5;
+        mctx.beginPath();
+        mctx.moveTo(-5, -8);
+        mctx.lineTo(5, -8);
+        mctx.lineTo(12, 9);
+        mctx.lineTo(-12, 9);
+        mctx.closePath();
+        mctx.fill();
+        mctx.stroke();
+      } else if (item.slot === "armor") {
+        mctx.fillStyle = item.color;
+        mctx.strokeStyle = item.accent;
+        mctx.lineWidth = 1.6;
+        mctx.beginPath();
+        mctx.moveTo(-10, -7);
+        mctx.lineTo(10, -7);
+        mctx.lineTo(11, 2);
+        mctx.lineTo(8, 9);
+        mctx.lineTo(-8, 9);
+        mctx.lineTo(-11, 2);
+        mctx.closePath();
+        mctx.fill();
+        mctx.stroke();
+        mctx.fillStyle = item.accent;
+        mctx.fillRect(-6, -3, 3, 3);
+        mctx.fillRect(3, -3, 3, 3);
+      } else if (item.slot === "weapon") {
+        mctx.save();
+        mctx.rotate(0.45);
+        if (item.kind === "spear") {
+          mctx.fillStyle = item.color;
+          mctx.fillRect(-1.5, -6, 3, 18);
+          mctx.fillStyle = item.blade;
+          mctx.beginPath();
+          mctx.moveTo(-4, -6);
+          mctx.lineTo(4, -6);
+          mctx.lineTo(0, -14);
+          mctx.closePath();
+          mctx.fill();
+        } else {
+          mctx.fillStyle = item.blade;
+          mctx.beginPath();
+          mctx.moveTo(-2.5, 4);
+          mctx.lineTo(2.5, 4);
+          mctx.lineTo(0, -12);
+          mctx.closePath();
+          mctx.fill();
+          mctx.fillStyle = item.color;
+          mctx.fillRect(-5.5, 4, 11, 2.5);
+          mctx.fillStyle = "#adb5bd";
+          mctx.fillRect(-1.5, 6.5, 3, 5);
+        }
+        mctx.restore();
+      }
+
+      mctx.restore();
+    }
+
+    function renderMiniIconsInGrid() {
+      shopItemsListEl.querySelectorAll("canvas.mini-item-canvas[data-item-id]").forEach((mc) => {
+        const it = findItemById(mc.dataset.itemId);
+        if (it) drawMiniItemIcon(mc, it);
+      });
+    }
+
+    let currentPlayer = "Jugador";
+    let playerProfile = loadProfile("Jugador");
+    let activeShopTab = "vestuario";
+    let activeVestuarioSub = "all";
+    let hoveredPreviewItem = null;
+
+    function syncBearButtonsUI() {
+      document.querySelectorAll(".bear-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.bear === playerProfile.bearType);
+      });
+    }
+
+    function renderAchievementsUI() {
+      const doneList = playerProfile.achievements || [];
+      achievementsListEl.innerHTML = LOGROS.map((ach) => {
+        const unlocked = doneList.includes(ach.id);
+        return (
+          '<div class="card-box ' + (unlocked ? "done" : "") + '">' +
+          "<div>" +
+          '<div class="card-title">' + (unlocked ? "✓ " : "• ") + escapeHtml(ach.title) + "</div>" +
+          '<div class="card-sub">' + escapeHtml(ach.sub) + "</div>" +
+          "</div>" +
+          '<span class="reward-tag">' + (unlocked ? "LISTO ✓ (+5 🪙)" : "+" + ACHIEVEMENT_REWARD + " 🪙") + "</span>" +
+          "</div>"
+        );
+      }).join("");
+    }
+
+    function checkCoinAchievements() {
+      if (playerProfile.coins >= 100) {
+        unlockAchievement("cien_monedas");
+        completeMission("m_monedas_run");
+      }
+      if (playerProfile.coins >= 250) {
+        unlockAchievement("doscientas_cincuenta_monedas");
+      }
+    }
+
+    function checkEquippedCountAchievement() {
+      const eq = playerProfile.equipped || {};
+      const count = ["hat", "cape", "top", "pants", "armor", "weapon"].filter((k) => Boolean(eq[k])).length;
+      if (count >= 3) {
+        unlockAchievement("equipo_3");
+      }
+    }
+
+    function unlockAchievement(id) {
+      if (!playerProfile.achievements) playerProfile.achievements = [];
+      if (playerProfile.achievements.includes(id)) return;
+      const ach = LOGROS.find((a) => a.id === id);
+      if (!ach) return;
+      playerProfile.achievements.push(id);
+      playerProfile.coins += ACHIEVEMENT_REWARD;
+      if (screenState === "playing") {
+        runCoins += ACHIEVEMENT_REWARD;
+      }
+      saveProfile(currentPlayer, playerProfile);
+      updateWalletsUI();
+      renderAchievementsUI();
+      renderTitlesUI();
+      if (screenState === "playing" && !gameOver) {
+        sfx.nivel();
+        spawnPopup(canvas.width / 2, 130, "LOGRO: +" + ACHIEVEMENT_REWARD + " 🪙", "#8ce99a");
+      }
+      checkCoinAchievements();
+    }
+
+    function syncPlayerProfile(newName) {
+      currentPlayer = (newName || "Jugador").trim() || "Jugador";
+      playerProfile = loadProfile(currentPlayer);
+      checkCoinAchievements();
+      checkEquippedCountAchievement();
+      evaluateLiveMissions();
+      hoveredPreviewItem = null;
+      try {
+        localStorage.setItem(LAST_NAME_KEY, currentPlayer);
+      } catch (e) {}
+      syncBearButtonsUI();
+      renderCharacterLevelUI();
+      updateWalletsUI();
+      renderTitlesUI();
+      renderMissionsUI();
+      renderAchievementsUI();
+      renderShopUI();
+      syncSkillHudUI();
+    }
+
+    function updateWalletsUI() {
+      const txt = "🪙 " + playerProfile.coins;
+      menuCoinsBadge.textContent = txt;
+      titlesCoinsBadge.textContent = txt;
+      missionsCoinsBadge.textContent = txt;
+      achievementsCoinsBadge.textContent = txt;
+      shopCoinsBadge.textContent = txt;
+    }
+
+    document.querySelectorAll(".bear-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const b = btn.dataset.bear;
+        if (!OSOS[b]) return;
+        playerProfile.bearType = b;
+        saveProfile(currentPlayer, playerProfile);
+        syncBearButtonsUI();
+        drawPreviewPandita();
+      });
+    });
+
+    let audioCtx = null;
+    let muted = false;
+
+    function getAudio() {
+      if (muted) return null;
+      try {
+        if (!audioCtx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) audioCtx = new AudioContext();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+        return audioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function playTone(freq, endFreq, duration, type, gainVal) {
+      const ac = getAudio();
+      if (!ac) return;
+      try {
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = type || "triangle";
+        osc.frequency.setValueAtTime(freq, now);
+        if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
+
+        gain.gain.setValueAtTime(gainVal || 0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      } catch (e) {}
+    }
+
+    const sfx = {
+      bambu: (combo) => {
+        const pitchBoost = Math.min(combo * 25, 220);
+        playTone(440 + pitchBoost, 660 + pitchBoost, 0.11, "triangle", 0.1);
+      },
+      moneda: () => {
+        playTone(987, 1318, 0.09, "sine", 0.11);
+        setTimeout(() => playTone(1318, 1568, 0.12, "triangle", 0.1), 50);
+      },
+      dorado: () => {
+        playTone(659, 987, 0.12, "sine", 0.11);
+        setTimeout(() => playTone(987, 1318, 0.15, "triangle", 0.1), 55);
+      },
+      escudo: () => {
+        playTone(330, 660, 0.2, "sine", 0.1);
+      },
+      ataque: () => {
+        playTone(720, 240, 0.12, "sawtooth", 0.09);
+      },
+      golpe: () => {
+        playTone(180, 65, 0.25, "sawtooth", 0.11);
+      },
+      bloqueo: () => {
+        playTone(520, 260, 0.15, "square", 0.08);
+      },
+      nivel: () => {
+        playTone(523, 659, 0.12, "triangle", 0.11);
+        setTimeout(() => playTone(659, 784, 0.12, "triangle", 0.11), 90);
+        setTimeout(() => playTone(784, 1046, 0.2, "triangle", 0.12), 180);
+      },
+      compra: () => {
+        playTone(587, 784, 0.1, "triangle", 0.1);
+        setTimeout(() => playTone(784, 1046, 0.14, "sine", 0.1), 70);
+      }
+    };
+
+    const NIVELES = [
+      {
+        nivel: 1,
+        nombre: "Bosque de Bambú",
+        minScore: 0,
+        levelBonusCoins: 0,
+        hazardType: "roca",
+        hazardAlert: "¡Ahora caen ROCAS!",
+        skyTop: "#1a3c28",
+        skyMid: "#2d5a3c",
+        skyBot: "#4a7c59",
+        mountain: "#152c1e",
+        stalk: "#2b8a3e",
+        stalkJoint: "#1b5e20",
+        grass: "#51cf66",
+        dirt: "#3b2818",
+        bambuColor: "#69db7c",
+        bambuBorder: "#2b8a3e",
+        hazardColor: "#adb5bd",
+        hazardDark: "#495057",
+        speedScale: 1.0,
+        hazardProb: 0.28,
+        specialType: "manzana"
+      },
+      {
+        nivel: 2,
+        nombre: "Atardecer en las Cumbres",
+        minScore: 500,
+        levelBonusCoins: 10,
+        hazardType: "pua",
+        hazardAlert: "¡Cuidado! Ahora caen PÚAS ROJAS",
+        skyTop: "#3a1c2e",
+        skyMid: "#7a362b",
+        skyBot: "#c46d3b",
+        mountain: "#4d232a",
+        stalk: "#593424",
+        stalkJoint: "#381e14",
+        grass: "#829e38",
+        dirt: "#331e14",
+        bambuColor: "#69db7c",
+        bambuBorder: "#2f9e44",
+        hazardColor: "#ff2e4c",
+        hazardDark: "#fff3bf",
+        speedScale: 1.16,
+        hazardProb: 0.34,
+        specialType: "dorado"
+      },
+      {
+        nivel: 3,
+        nombre: "Noche Estrellada",
+        minScore: 1500,
+        levelBonusCoins: 20,
+        hazardType: "sierra",
+        hazardAlert: "¡Alerta! Ahora caen SIERRAS NARANJA",
+        skyTop: "#090e1c",
+        skyMid: "#13223d",
+        skyBot: "#1e3a5f",
+        mountain: "#0d192e",
+        stalk: "#224a5e",
+        stalkJoint: "#132c38",
+        grass: "#2f8573",
+        dirt: "#1a2230",
+        bambuColor: "#69db7c",
+        bambuBorder: "#2f9e44",
+        hazardColor: "#ff6b00",
+        hazardDark: "#ffe066",
+        speedScale: 1.28,
+        hazardProb: 0.37,
+        specialType: "estrella"
+      },
+      {
+        nivel: 4,
+        nombre: "Selva Carmesí",
+        minScore: 2500,
+        levelBonusCoins: 30,
+        hazardType: "meteoro",
+        hazardAlert: "¡Cuidado! Caen METEOROS INCANDESCENTES",
+        skyTop: "#2b0d14",
+        skyMid: "#6e1e24",
+        skyBot: "#b84a27",
+        mountain: "#1f080e",
+        stalk: "#8c2d19",
+        stalkJoint: "#4a150b",
+        grass: "#d97724",
+        dirt: "#240d12",
+        bambuColor: "#ffd43b",
+        bambuBorder: "#e8590c",
+        hazardColor: "#ff922b",
+        hazardDark: "#fff3bf",
+        speedScale: 1.40,
+        hazardProb: 0.40,
+        specialType: "dorado"
+      },
+      {
+        nivel: 5,
+        nombre: "Nevado de las Alturas",
+        minScore: 4000,
+        levelBonusCoins: 45,
+        hazardType: "carambano",
+        hazardAlert: "¡Alerta! Caen CARÁMBANOS HELADOS",
+        skyTop: "#0d2538",
+        skyMid: "#1d4e70",
+        skyBot: "#4a8eb8",
+        mountain: "#13344d",
+        stalk: "#2d6a8e",
+        stalkJoint: "#193e54",
+        grass: "#96f2d7",
+        dirt: "#233645",
+        bambuColor: "#69db7c",
+        bambuBorder: "#2b8a3e",
+        hazardColor: "#74c0fc",
+        hazardDark: "#ffffff",
+        speedScale: 1.52,
+        hazardProb: 0.42,
+        specialType: "estrella"
+      }
+    ];
+
+    function loadRecords() {
+      try {
+        const raw = localStorage.getItem(RECORDS_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveRecords(records) {
+      try {
+        localStorage.setItem(RECORDS_KEY, JSON.stringify(records));
+      } catch (e) {}
+    }
+
+    function recordPlayerScore(name, pts, reachedLevel, charLv) {
+      const cleanName = (name || "Jugador").trim() || "Jugador";
+      const records = loadRecords();
+      const idx = records.findIndex(
+        (r) => r.name.toLowerCase() === cleanName.toLowerCase()
+      );
+
+      if (idx >= 0) {
+        records[idx].name = cleanName;
+        records[idx].partidas = (records[idx].partidas || 1) + 1;
+        records[idx].ultimoPuntaje = pts;
+        if (pts > records[idx].mejorPuntaje) records[idx].mejorPuntaje = pts;
+        if (reachedLevel > (records[idx].mejorNivel || 1)) records[idx].mejorNivel = reachedLevel;
+        records[idx].charLevel = charLv || 1;
+        records[idx].monedasTotales = playerProfile.coins;
+      } else {
+        records.push({
+          name: cleanName,
+          mejorPuntaje: pts,
+          ultimoPuntaje: pts,
+          mejorNivel: reachedLevel,
+          charLevel: charLv || 1,
+          partidas: 1,
+          monedasTotales: playerProfile.coins
+        });
+      }
+
+      records.sort((a, b) => b.mejorPuntaje - a.mejorPuntaje);
+      saveRecords(records);
+      renderScoresUI();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderScoresUI() {
+      const records = loadRecords();
+      if (!records.length) {
+        scoresListEl.innerHTML = '<div class="score-empty">Aún no hay puntajes registrados. ¡Juega la primera partida!</div>';
+        return;
+      }
+      scoresListEl.innerHTML = records
+        .slice(0, 5)
+        .map(
+          (r, i) =>
+            '<div class="score-row">' +
+            '<span class="score-name">#' + (i + 1) + " " + escapeHtml(r.name) +
+            ' <small style="color:#94a3b8;font-weight:400;">(Nv.' + (r.charLevel || 1) + " · " + r.partidas + "p)</small></span>" +
+            '<span class="score-meta">' + r.mejorPuntaje + " pts</span>" +
+            "</div>"
+        )
+        .join("");
+    }
+
+    function getEffectiveEquipped() {
+      const base = { ...playerProfile.equipped };
+      if (hoveredPreviewItem && hoveredPreviewItem.slot !== "skill") {
+        base[hoveredPreviewItem.slot] = hoveredPreviewItem.id;
+      }
+      return {
+        bear: OSOS[playerProfile.bearType] || OSOS.panda,
+        hat: findItemById(base.hat),
+        cape: findItemById(base.cape),
+        top: findItemById(base.top),
+        pants: findItemById(base.pants),
+        armor: findItemById(base.armor),
+        weapon: findItemById(base.weapon)
+      };
+    }
+
+    function syncVestuarioSubtabsUI() {
+      vestuarioSubtabsEl.classList.toggle("hidden", activeShopTab !== "vestuario");
+      document.querySelectorAll(".subtab-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.sub === activeVestuarioSub);
+      });
+    }
+
+    function renderShopUI() {
+      updateWalletsUI();
+      renderCharacterLevelUI();
+      syncVestuarioSubtabsUI();
+
+      const charLv = getCharacterLevel();
+      shopSubtitleEl.textContent = "Tu nivel: Nv." + charLv + "/100 · Ropa c/5 Nv · Coronas c/10 Nv";
+
+      const eq = playerProfile.equipped;
+      const sk = normalizeSkills(playerProfile.skills);
+      playerProfile.skills = sk;
+
+      const bearObj = OSOS[playerProfile.bearType] || OSOS.panda;
+      const hatName = (findItemById(eq.hat) && findItemById(eq.hat).name) || "Ninguno";
+      const capeName = (findItemById(eq.cape) && findItemById(eq.cape).name) || "Ninguna";
+      const topName = (findItemById(eq.top) && findItemById(eq.top).name) || "Ninguna";
+      const pantsName = (findItemById(eq.pants) && findItemById(eq.pants).name) || "Ninguno";
+      const armorName = (findItemById(eq.armor) && findItemById(eq.armor).name) || "Ninguna";
+      const weaponName = (findItemById(eq.weapon) && findItemById(eq.weapon).name) || "Ninguna";
+
+      equippedSummaryEl.innerHTML =
+        "<div><b>Personaje:</b> Nv." + charLv + "/100 · <b>Oso:</b> " + escapeHtml(bearObj.label) + "</div>" +
+        "<div><b>Sombrero/Corona:</b> " + escapeHtml(hatName) + "</div>" +
+        "<div><b>Capa:</b> " + escapeHtml(capeName) + " · <b>Camisa:</b> " + escapeHtml(topName) + "</div>" +
+        "<div><b>Pantalón:</b> " + escapeHtml(pantsName) + " · <b>Armadura:</b> " + escapeHtml(armorName) + "</div>" +
+        "<div><b>Arma:</b> " + escapeHtml(weaponName) + "</div>";
+
+      let list = TIENDA_SECCIONES[activeShopTab] || [];
+      if (activeShopTab === "vestuario" && activeVestuarioSub !== "all") {
+        list = list.filter((it) => it.sub === activeVestuarioSub);
+      }
+
+      shopItemsListEl.innerHTML = list
+        .map((item) => {
+          const reqLv = item.reqLevel || 1;
+          const levelUnlocked = charLv >= reqLv;
+          const owned = playerProfile.owned.includes(item.id);
+          const equipped = item.slot !== "skill" && playerProfile.equipped[item.slot] === item.id;
+          let btnHtml = "";
+
+          if (!levelUnlocked && !owned) {
+            btnHtml = '<button class="shop-action btn-buy" disabled type="button">🔒 Requiere Nv.' + reqLv + "</button>";
+          } else if (item.slot === "skill") {
+            const qty = clampCharge(sk[item.skillKey]);
+            const atMax = qty >= MAX_SKILL_CHARGES;
+            const canAfford = playerProfile.coins >= item.price && !atMax;
+            const label = atMax
+              ? "Máximo 5/5 ✓"
+              : "🪙 " + item.price + " (" + qty + "/" + MAX_SKILL_CHARGES + ")";
+            btnHtml = '<button class="shop-action btn-buy" data-action="buy" data-id="' + item.id + '" data-slot="' + item.slot + '" ' + (canAfford ? "" : "disabled") + ' type="button">' + escapeHtml(label) + "</button>";
+          } else if (equipped) {
+            btnHtml = '<button class="shop-action btn-equipped" data-action="unequip" data-id="' + item.id + '" data-slot="' + item.slot + '" type="button">Equipado ✓</button>';
+          } else if (owned) {
+            btnHtml = '<button class="shop-action btn-equip" data-action="equip" data-id="' + item.id + '" data-slot="' + item.slot + '" type="button">Equipar</button>';
+          } else {
+            const canAfford = playerProfile.coins >= item.price;
+            btnHtml = '<button class="shop-action btn-buy" data-action="buy" data-id="' + item.id + '" data-slot="' + item.slot + '" ' + (canAfford ? "" : "disabled") + ' type="button">🪙 ' + item.price + "</button>";
+          }
+
+          const lvTag = reqLv > 1
+            ? '<span class="req-badge ' + (levelUnlocked ? "ok" : "") + '">' +
+              (levelUnlocked ? "✓ Desbloqueado Nv." + reqLv : "Requiere Nivel " + reqLv) +
+              (item.exclusiveTag ? " · " + item.exclusiveTag : "") +
+              "</span>"
+            : "";
+
+          return (
+            '<div class="grid-card ' + (!levelUnlocked && !owned ? "locked-item" : "") + '" data-preview-id="' + item.id + '" data-preview-slot="' + item.slot + '">' +
+            '<div class="grid-card-top">' +
+            '<canvas class="mini-item-canvas" data-item-id="' + item.id + '" width="34" height="34"></canvas>' +
+            '<div class="grid-info">' +
+            "<strong>" + escapeHtml(item.name) + "</strong>" +
+            "<span>" + escapeHtml(item.desc) + "</span>" +
+            lvTag +
+            "</div>" +
+            "</div>" +
+            btnHtml +
+            "</div>"
+          );
+        })
+        .join("");
+
+      renderMiniIconsInGrid();
+      drawPreviewPandita();
+    }
+
+    shopItemsListEl.addEventListener("mouseover", (e) => {
+      const card = e.target.closest(".grid-card[data-preview-id]");
+      if (!card) return;
+      hoveredPreviewItem = {
+        id: card.dataset.previewId,
+        slot: card.dataset.previewSlot
+      };
+      const item = findItemById(hoveredPreviewItem.id);
+      previewTagEl.textContent = item ? "Probando: " + item.name : "Vista previa";
+      drawPreviewPandita();
+    });
+
+    shopItemsListEl.addEventListener("mouseleave", () => {
+      hoveredPreviewItem = null;
+      previewTagEl.textContent = "Vista previa";
+      drawPreviewPandita();
+    });
+
+    shopItemsListEl.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-action]");
+      if (!btn || btn.disabled) return;
+      const action = btn.dataset.action;
+      const id = btn.dataset.id;
+      const slot = btn.dataset.slot;
+      const item = findItemById(id);
+      if (!item) return;
+
+      if (action === "buy") {
+        if (getCharacterLevel() < (item.reqLevel || 1)) return;
+
+        if (slot === "skill") {
+          playerProfile.skills = normalizeSkills(playerProfile.skills);
+          const currentQty = clampCharge(playerProfile.skills[item.skillKey]);
+          if (currentQty >= MAX_SKILL_CHARGES) return;
+          if (playerProfile.coins >= item.price) {
+            playerProfile.coins -= item.price;
+            playerProfile.skills[item.skillKey] = clampCharge(currentQty + 1);
+            saveProfile(currentPlayer, playerProfile);
+            sfx.compra();
+            syncSkillHudUI();
+            renderShopUI();
+          }
+        } else if (playerProfile.coins >= item.price) {
+          playerProfile.coins -= item.price;
+          if (!playerProfile.owned.includes(id)) {
+            playerProfile.owned.push(id);
+          }
+          playerProfile.equipped[slot] = id;
+          checkEquippedCountAchievement();
+          if (slot === "weapon") {
+            unlockAchievement("primer_arma");
+            completeMission("m_arma");
+          }
+          saveProfile(currentPlayer, playerProfile);
+          sfx.compra();
+          syncSkillHudUI();
+          renderShopUI();
+        }
+      } else if (action === "equip") {
+        if (playerProfile.owned.includes(id) && slot !== "skill") {
+          playerProfile.equipped[slot] = id;
+          checkEquippedCountAchievement();
+          saveProfile(currentPlayer, playerProfile);
+          sfx.bambu(2);
+          renderShopUI();
+        }
+      } else if (action === "unequip") {
+        if (slot !== "skill") {
+          playerProfile.equipped[slot] = null;
+          saveProfile(currentPlayer, playerProfile);
+          renderShopUI();
+        }
+      }
+    });
+
+    document.querySelectorAll(".tab-btn").forEach((tb) => {
+      tb.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((el) => el.classList.remove("active"));
+        tb.classList.add("active");
+        activeShopTab = tb.dataset.tab;
+        hoveredPreviewItem = null;
+        previewTagEl.textContent = "Vista previa";
+        renderShopUI();
+      });
+    });
+
+    document.querySelectorAll(".subtab-btn").forEach((stb) => {
+      stb.addEventListener("click", () => {
+        activeVestuarioSub = stb.dataset.sub;
+        hoveredPreviewItem = null;
+        previewTagEl.textContent = "Vista previa";
+        renderShopUI();
+      });
+    });
+
+    let screenState = "menu";
+    let isPaused = false;
+    let showIntroGuide = false;
+    let scoreSavedForRun = false;
+    let lastBonusText = "";
+    let hazardMiniAlertText = "";
+    let hazardMiniAlertTimer = 0;
+
+    let pandita = { x: 240, y: PANDITA_Y, r: 22, speed: 380 };
+    let items = [];
+    let particles = [];
+    let popups = [];
+    let score = 0;
+    let runCoins = 0;
+    let runExpEarned = 0;
+    let bambooCaughtInRun = 0;
+    let hazardsCutInRun = 0;
+    let lives = 3;
+    let combo = 0;
+    let hasShield = false;
+    let gameOver = false;
+    let spawnTimer = 0.3;
+    let walkPhase = 0;
+    let facing = 1;
+    let currentLevel = NIVELES[0];
+    let bannerTimer = 1.8;
+    let elapsed = 0;
+
+    let magnetTimer = 0;
+    let slowTimer = 0;
+    let doubleBambooTimer = 0;
+    let eventRainTimer = 0;
+    let attackAnimTimer = 0;
+    let attackCooldownTimer = 0;
+    let touchDir = 0;
+
+    function getSkillCharges(skillKey) {
+      playerProfile.skills = normalizeSkills(playerProfile.skills);
+      return clampCharge(playerProfile.skills[skillKey]);
+    }
+
+    function consumeOneCharge(skillKey) {
+      playerProfile.skills = normalizeSkills(playerProfile.skills);
+      const current = clampCharge(playerProfile.skills[skillKey]);
+      if (current <= 0) return false;
+      playerProfile.skills[skillKey] = current - 1;
+      saveProfile(currentPlayer, playerProfile);
+      return true;
+    }
+
+    function activateSkill(key) {
+      if (screenState !== "playing" || gameOver || isPaused || showIntroGuide) return;
+
+      const available = getSkillCharges(key);
+      if (available <= 0) {
+        spawnPopup(pandita.x, pandita.y - 36, "0 cargas (compra en tienda)", "#ffa8a8");
+        syncSkillHudUI();
+        return;
+      }
+
+      if (key === "magnet") {
+        if (!consumeOneCharge("magnet")) return;
+        magnetTimer = 7.0;
+        sfx.escudo();
+        spawnPopup(pandita.x, pandita.y - 36, "-1 Imán (7s)", "#ffa8a8");
+      } else if (key === "slow") {
+        if (!consumeOneCharge("slow")) return;
+        slowTimer = 6.0;
+        sfx.escudo();
+        spawnPopup(pandita.x, pandita.y - 36, "-1 Lento (6s)", "#d0bfff");
+      } else if (key === "double") {
+        if (!consumeOneCharge("double")) return;
+        doubleBambooTimer = 7.0;
+        sfx.escudo();
+        spawnPopup(pandita.x, pandita.y - 36, "-1 Doble (7s)", "#96f2d7");
+      } else if (key === "shield") {
+        if (!consumeOneCharge("shield")) return;
+        hasShield = true;
+        sfx.escudo();
+        evaluateLiveMissions();
+        spawnPopup(pandita.x, pandita.y - 36, "-1 Escudo activo", "#74c0fc");
+      } else if (key === "shock") {
+        if (!consumeOneCharge("shock")) return;
+        let cleared = 0;
+        for (let i = items.length - 1; i >= 0; i--) {
+          if (isHazardType(items[i].type)) {
+            cleared++;
+            hazardsCutInRun++;
+            if (hazardsCutInRun >= 5) unlockAchievement("cortes_5");
+            spawnParticles(items[i].x, items[i].y, "#ffd43b", 10);
+            items.splice(i, 1);
+          }
+        }
+        if (cleared > 0) {
+          score += cleared * 10;
+          gainCharacterExp(cleared * 8);
+          runExpEarned += cleared * 8;
+          checkLevelUp();
+        }
+        evaluateLiveMissions();
+        sfx.ataque();
+        spawnPopup(pandita.x, pandita.y - 38, "-1 Onda (" + cleared + ")", "#ffe066");
+      }
+
+      syncSkillHudUI();
+    }
+
+    function syncSkillHudUI() {
+      const show = screenState === "playing" && !gameOver && !isPaused && !showIntroGuide;
+      skillHudEl.classList.toggle("hidden", !show);
+
+      const mQty = getSkillCharges("magnet");
+      useMagnetBtn.disabled = mQty <= 0;
+      useMagnetBtn.textContent = "🧲x" + mQty;
+
+      const sQty = getSkillCharges("slow");
+      useSlowBtn.disabled = sQty <= 0;
+      useSlowBtn.textContent = "⏳x" + sQty;
+
+      const dQty = getSkillCharges("double");
+      useDoubleBtn.disabled = dQty <= 0;
+      useDoubleBtn.textContent = "🎋x" + dQty;
+
+      const shQty = getSkillCharges("shield");
+      useShieldSkillBtn.disabled = shQty <= 0;
+      useShieldSkillBtn.textContent = "🛡️x" + shQty;
+
+      const qQty = getSkillCharges("shock");
+      useShockBtn.disabled = qQty <= 0;
+      useShockBtn.textContent = "⚡x" + qQty;
+    }
+
+    useMagnetBtn.addEventListener("click", () => activateSkill("magnet"));
+    useSlowBtn.addEventListener("click", () => activateSkill("slow"));
+    useDoubleBtn.addEventListener("click", () => activateSkill("double"));
+    useShieldSkillBtn.addEventListener("click", () => activateSkill("shield"));
+    useShockBtn.addEventListener("click", () => activateSkill("shock"));
+
+    function syncTouchControlsUI() {
+      const isPlaying = screenState === "playing" && !gameOver && !isPaused && !showIntroGuide;
+      hudMenuBtn.classList.toggle("hidden", !(screenState === "playing" && !gameOver && !showIntroGuide));
+      touchLeftBtn.classList.toggle("hidden", !isPlaying);
+      touchRightBtn.classList.toggle("hidden", !isPlaying);
+      touchAtkBtn.classList.toggle("hidden", !isPlaying);
+      pauseModal.classList.toggle("hidden", !(screenState === "playing" && isPaused));
+      introModal.classList.toggle("hidden", !(screenState === "playing" && showIntroGuide));
+      syncSkillHudUI();
+    }
+
+    function togglePauseGame(forceState) {
+      if (screenState !== "playing" || gameOver || showIntroGuide) return;
+      isPaused = typeof forceState === "boolean" ? forceState : !isPaused;
+      touchDir = 0;
+      syncTouchControlsUI();
+    }
+
+    function dismissIntroGuide() {
+      if (screenState !== "playing" || !showIntroGuide) return;
+      showIntroGuide = false;
+      isPaused = false;
+      syncTouchControlsUI();
+      getAudio();
+    }
+
+    function getLevelForScore(pts) {
+      let chosen = NIVELES[0];
+      for (const lv of NIVELES) {
+        if (pts >= lv.minScore) chosen = lv;
+      }
+      return chosen;
+    }
+
+    function checkLevelUp() {
+      const nextLv = getLevelForScore(score);
+      if (nextLv.nivel !== currentLevel.nivel) {
+        currentLevel = nextLv;
+        bannerTimer = 2.4;
+        hazardMiniAlertText = currentLevel.hazardAlert;
+        hazardMiniAlertTimer = 3.2;
+        eventRainTimer = 6.0;
+
+        if (currentLevel.nivel >= 2) unlockAchievement("nivel_2");
+        if (currentLevel.nivel >= 3) unlockAchievement("nivel_3");
+        if (currentLevel.nivel >= 4) unlockAchievement("nivel_4");
+        if (currentLevel.nivel >= 5) unlockAchievement("nivel_5");
+
+        const bonus = currentLevel.levelBonusCoins || 0;
+        if (bonus > 0) {
+          runCoins += bonus;
+          playerProfile.coins += bonus;
+          saveProfile(currentPlayer, playerProfile);
+          lastBonusText = "¡+" + bonus + " monedas y lluvia especial!";
+          spawnPopup(canvas.width / 2, 215, "+" + bonus + " 🪙 NIVEL!", "#ffd43b");
+          checkCoinAchievements();
+        } else {
+          lastBonusText = "¡Evento especial: lluvia de premios!";
+        }
+        evaluateLiveMissions();
+        sfx.nivel();
+        spawnPopup(canvas.width / 2, 180, "¡NIVEL " + currentLevel.nivel + "!", "#ffe066");
+      }
+    }
+
+    function triggerWeaponAttack() {
+      if (screenState !== "playing" || gameOver || isPaused || showIntroGuide) return;
+      if (attackCooldownTimer > 0) return;
+      const weapon = findItemById(playerProfile.equipped.weapon);
+      if (!weapon) {
+        spawnPopup(pandita.x, pandita.y - 42, "¡Compra un arma en la tienda!", "#ffd43b");
+        return;
+      }
+
+      attackAnimTimer = 0.22;
+      attackCooldownTimer = 0.45;
+      sfx.ataque();
+
+      const reach = weapon.kind === "spear" ? 86 : 66;
+      const slashCenterX = pandita.x + facing * (reach * 0.45);
+      const slashCenterY = pandita.y - 8;
+      let destroyedCount = 0;
+
+      for (let i = items.length - 1; i >= 0; i--) {
+        const it = items[i];
+        if (!isHazardType(it.type)) continue;
+        const d = Math.hypot(it.x - slashCenterX, it.y - slashCenterY);
+        if (d <= reach * 0.65 + it.r) {
+          destroyedCount++;
+          hazardsCutInRun++;
+          if (hazardsCutInRun >= 5) unlockAchievement("cortes_5");
+          score += 15;
+          gainCharacterExp(12);
+          runExpEarned += 12;
+          spawnParticles(it.x, it.y, it.hazardColor || "#ffd43b", 12);
+          spawnPopup(it.x, it.y - 12, "+15 CORTADO!", "#ffd43b");
+          items.splice(i, 1);
+        }
+      }
+
+      if (destroyedCount === 0) {
+        spawnPopup(pandita.x + facing * 24, pandita.y - 36, weapon.kind === "spear" ? "¡ESTOCADA!" : "¡TAJO!", "#e9ecef");
+      } else {
+        checkLevelUp();
+      }
+      evaluateLiveMissions();
+    }
+
+    function resetGame(withIntro) {
+      playerProfile.skills = normalizeSkills(playerProfile.skills);
+      playerProfile.charProgress = normalizeCharacterProgress(playerProfile.charProgress);
+      saveProfile(currentPlayer, playerProfile);
+
+      pandita = { x: canvas.width / 2, y: PANDITA_Y, r: 22, speed: 380 };
+      items = [];
+      particles = [];
+      popups = [];
+      score = 0;
+      runCoins = 0;
+      runExpEarned = 0;
+      bambooCaughtInRun = 0;
+      hazardsCutInRun = 0;
+      lives = 3;
+      combo = 0;
+      hasShield = false;
+      gameOver = false;
+      isPaused = false;
+      showIntroGuide = Boolean(withIntro);
+      scoreSavedForRun = false;
+      lastBonusText = "";
+      hazardMiniAlertText = "";
+      hazardMiniAlertTimer = 0;
+      spawnTimer = 0.3;
+      walkPhase = 0;
+      facing = 1;
+      currentLevel = NIVELES[0];
+      bannerTimer = 1.8;
+      elapsed = 0;
+      magnetTimer = 0;
+      slowTimer = 0;
+      doubleBambooTimer = 0;
+      eventRainTimer = 0;
+      attackAnimTimer = 0;
+      attackCooldownTimer = 0;
+      touchDir = 0;
+      syncTouchControlsUI();
+    }
+
+    function finishRun() {
+      if (gameOver) return;
+      gameOver = true;
+      isPaused = false;
+      showIntroGuide = false;
+      touchDir = 0;
+      syncTouchControlsUI();
+
+      // EXP base por tiempo/esfuerzo jugado
+      const participationExp = Math.max(25, Math.floor(elapsed * 4));
+      gainCharacterExp(participationExp);
+      runExpEarned += participationExp;
+
+      if (!scoreSavedForRun) {
+        scoreSavedForRun = true;
+        saveProfile(currentPlayer, playerProfile);
+        recordPlayerScore(currentPlayer, score, currentLevel.nivel, getCharacterLevel());
+        updateWalletsUI();
+      }
+    }
+
+    function hideAllOverlays() {
+      menuOverlay.classList.add("hidden");
+      titlesOverlay.classList.add("hidden");
+      missionsOverlay.classList.add("hidden");
+      achievementsOverlay.classList.add("hidden");
+      shopOverlay.classList.add("hidden");
+    }
+
+    function startFromMenu() {
+      syncPlayerProfile(playerNameInput.value);
+      playerNameInput.value = currentPlayer;
+      resetGame(true);
+      screenState = "playing";
+      hideAllOverlays();
+      syncTouchControlsUI();
+    }
+
+    function openTitlesScreen() {
+      syncPlayerProfile(playerNameInput.value);
+      playerNameInput.value = currentPlayer;
+      isPaused = false;
+      showIntroGuide = false;
+      screenState = "titles";
+      hideAllOverlays();
+      titlesOverlay.classList.remove("hidden");
+      syncTouchControlsUI();
+      renderTitlesUI();
+    }
+
+    function openMissionsScreen() {
+      syncPlayerProfile(playerNameInput.value);
+      playerNameInput.value = currentPlayer;
+      isPaused = false;
+      showIntroGuide = false;
+      screenState = "missions";
+      hideAllOverlays();
+      missionsOverlay.classList.remove("hidden");
+      syncTouchControlsUI();
+      renderMissionsUI();
+    }
+
+    function openAchievementsScreen() {
+      syncPlayerProfile(playerNameInput.value);
+      playerNameInput.value = currentPlayer;
+      isPaused = false;
+      showIntroGuide = false;
+      screenState = "achievements";
+      hideAllOverlays();
+      achievementsOverlay.classList.remove("hidden");
+      syncTouchControlsUI();
+      renderAchievementsUI();
+    }
+
+    function openShop() {
+      syncPlayerProfile(playerNameInput.value);
+      playerNameInput.value = currentPlayer;
+      isPaused = false;
+      showIntroGuide = false;
+      screenState = "shop";
+      hideAllOverlays();
+      shopOverlay.classList.remove("hidden");
+      syncTouchControlsUI();
+      renderShopUI();
+    }
+
+    function openMenu() {
+      syncPlayerProfile(playerNameInput.value);
+      playerNameInput.value = currentPlayer;
+      isPaused = false;
+      showIntroGuide = false;
+      screenState = "menu";
+      hideAllOverlays();
+      menuOverlay.classList.remove("hidden");
+      syncTouchControlsUI();
+      renderCharacterLevelUI();
+      renderTitlesUI();
+      renderMissionsUI();
+      renderAchievementsUI();
+      renderScoresUI();
+    }
+
+    hudMenuBtn.addEventListener("click", () => togglePauseGame(true));
+    pauseContinueBtn.addEventListener("click", () => togglePauseGame(false));
+    pauseRestartBtn.addEventListener("click", () => {
+      resetGame(false);
+      screenState = "playing";
+      syncTouchControlsUI();
+      getAudio();
+    });
+    pauseExitMenuBtn.addEventListener("click", openMenu);
+    startAfterIntroBtn.addEventListener("click", dismissIntroGuide);
+
+    startBtn.addEventListener("click", startFromMenu);
+    openTitlesBtn.addEventListener("click", openTitlesScreen);
+    openMissionsBtn.addEventListener("click", openMissionsScreen);
+    openAchievementsBtn.addEventListener("click", openAchievementsScreen);
+    backFromTitlesBtn.addEventListener("click", openMenu);
+    backFromMissionsBtn.addEventListener("click", openMenu);
+    backFromAchievementsBtn.addEventListener("click", openMenu);
+    openShopBtn.addEventListener("click", openShop);
+    backFromShopBtn.addEventListener("click", openMenu);
+
+    touchLeftBtn.addEventListener("pointerdown", () => { touchDir = -1; });
+    touchLeftBtn.addEventListener("pointerup", () => { if (touchDir === -1) touchDir = 0; });
+    touchLeftBtn.addEventListener("pointerleave", () => { if (touchDir === -1) touchDir = 0; });
+    touchLeftBtn.addEventListener("pointercancel", () => { if (touchDir === -1) touchDir = 0; });
+
+    touchRightBtn.addEventListener("pointerdown", () => { touchDir = 1; });
+    touchRightBtn.addEventListener("pointerup", () => { if (touchDir === 1) touchDir = 0; });
+    touchRightBtn.addEventListener("pointerleave", () => { if (touchDir === 1) touchDir = 0; });
+    touchRightBtn.addEventListener("pointercancel", () => { if (touchDir === 1) touchDir = 0; });
+
+    touchAtkBtn.addEventListener("click", () => { triggerWeaponAttack(); });
+
+    playerNameInput.addEventListener("change", () => {
+      syncPlayerProfile(playerNameInput.value);
+    });
+    playerNameInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        startFromMenu();
+      }
+    });
+
+    const keys = {};
+    window.addEventListener("keydown", (e) => {
+      const k = e.key.toLowerCase();
+      if (screenState !== "playing") return;
+
+      if (showIntroGuide) {
+        if (k === " " || k === "enter") {
+          e.preventDefault();
+          dismissIntroGuide();
+        }
+        return;
+      }
+
+      if (k === "escape") {
+        e.preventDefault();
+        if (gameOver) {
+          openMenu();
+        } else {
+          togglePauseGame();
+        }
+        return;
+      }
+
+      if (isPaused || gameOver) {
+        if (k === "r" && gameOver) resetGame(false);
+        return;
+      }
+
+      keys[k] = true;
+      if (k === "1") activateSkill("magnet");
+      if (k === "2") activateSkill("slow");
+      if (k === "3") activateSkill("double");
+      if (k === "4") activateSkill("shield");
+      if (k === "5") activateSkill("shock");
+      if (k === " " || k === "j") {
+        e.preventDefault();
+        triggerWeaponAttack();
+      }
+      if (k === "m") muted = !muted;
+    });
+
+    window.addEventListener("keyup", (e) => {
+      keys[e.key.toLowerCase()] = false;
+    });
+
+    canvas.addEventListener("click", () => {
+      if (screenState !== "playing" || isPaused || showIntroGuide) return;
+      if (gameOver) resetGame(false);
+      else getAudio();
+    });
+
+    function spawnParticles(x, y, color, count) {
+      const n = count || 10;
+      for (let i = 0; i < n; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 60 + Math.random() * 160;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 40,
+          life: 0.35 + Math.random() * 0.25,
+          maxLife: 0.6,
+          size: 3 + Math.random() * 4,
+          color
+        });
+      }
+    }
+
+    function spawnPopup(x, y, text, color) {
+      popups.push({ x, y, text, color, life: 0.9 });
+    }
+
+    function isHazardType(type) {
+      return type === "roca" || type === "pua" || type === "sierra" || type === "meteoro" || type === "carambano";
+    }
+
+    function spawnItem() {
+      const roll = Math.random();
+      let type = "bambu";
+
+      const effectiveHazardProb = eventRainTimer > 0 ? currentLevel.hazardProb * 0.55 : currentLevel.hazardProb;
+      const bonusCoinChance = eventRainTimer > 0 ? 0.14 : 0;
+
+      if (roll > 0.92 && !hasShield) type = "escudo";
+      else if (roll > 0.72 - bonusCoinChance) type = "moneda";
+      else if (roll > 0.58 - bonusCoinChance * 0.5) type = currentLevel.specialType;
+      else if (roll > 0.58 - effectiveHazardProb) type = currentLevel.hazardType;
+
+      const slowMult = slowTimer > 0 ? 0.42 : 1.0;
+      const velBase = (185 + Math.min(score * 0.2, 210)) * currentLevel.speedScale * slowMult;
+      const speedMult =
+        type === "manzana" || type === "dorado" || type === "estrella"
+          ? 1.18
+          : type === "moneda"
+          ? 1.05
+          : type === "escudo"
+          ? 0.92
+          : 1;
+
+      items.push({
+        x: 42 + Math.random() * (canvas.width - 84),
+        y: -26,
+        r: isHazardType(type) ? 20 : 17,
+        vy: (velBase + Math.random() * 65) * speedMult,
+        type,
+        rot: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 3.5
+      });
+    }
+
+    function drawBackground() {
+      const lv = currentLevel;
+      const grad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+      grad.addColorStop(0, lv.skyTop);
+      grad.addColorStop(0.65, lv.skyMid);
+      grad.addColorStop(1, lv.skyBot);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, GROUND_Y);
+
+      ctx.fillStyle = lv.mountain;
+      ctx.beginPath();
+      ctx.moveTo(0, 405);
+      ctx.lineTo(110, 260);
+      ctx.lineTo(230, 405);
+      ctx.lineTo(350, 240);
+      ctx.lineTo(480, 405);
+      ctx.lineTo(480, GROUND_Y);
+      ctx.lineTo(0, GROUND_Y);
+      ctx.closePath();
+      ctx.fill();
+
+      const drawStalk = (x, w) => {
+        ctx.fillStyle = lv.stalk;
+        ctx.fillRect(x, 0, w, GROUND_Y);
+        ctx.fillStyle = lv.stalkJoint;
+        for (let y = 60; y < GROUND_Y; y += 75) {
+          ctx.fillRect(x - 2, y, w + 4, 4);
+        }
+      };
+      drawStalk(12, 12);
+      drawStalk(canvas.width - 24, 12);
+
+      ctx.fillStyle = lv.dirt;
+      ctx.fillRect(0, GROUND_Y + 6, canvas.width, canvas.height - (GROUND_Y + 6));
+      ctx.fillStyle = lv.grass;
+      ctx.fillRect(0, GROUND_Y - 2, canvas.width, 10);
+    }
+
+    function drawPanditaCharacter(targetCtx, x, y, swingPhase, dirFacing, showShield, outfitOverride, attacking) {
+      const outfit = outfitOverride || getEffectiveEquipped();
+      const bear = outfit.bear || OSOS.panda;
+      const { hat, cape, top, pants, armor, weapon } = outfit;
+
+      targetCtx.save();
+      targetCtx.translate(x, y);
+
+      targetCtx.fillStyle = "rgba(0, 0, 0, 0.35)";
+      targetCtx.beginPath();
+      targetCtx.ellipse(0, 22, 24, 6, 0, 0, Math.PI * 2);
+      targetCtx.fill();
+
+      const legSwing = Math.sin(swingPhase) * 6;
+      const capeFlutter = Math.sin(swingPhase) * 3;
+
+      if (cape) {
+        targetCtx.fillStyle = cape.color;
+        targetCtx.strokeStyle = cape.accent;
+        targetCtx.lineWidth = 1.6;
+
+        targetCtx.beginPath();
+        targetCtx.moveTo(-11, -3);
+        targetCtx.lineTo(-24, 16 + capeFlutter);
+        targetCtx.lineTo(-4, 15 - capeFlutter * 0.4);
+        targetCtx.closePath();
+        targetCtx.fill();
+        targetCtx.stroke();
+
+        targetCtx.beginPath();
+        targetCtx.moveTo(11, -3);
+        targetCtx.lineTo(24, 16 - capeFlutter);
+        targetCtx.lineTo(4, 15 + capeFlutter * 0.4);
+        targetCtx.closePath();
+        targetCtx.fill();
+        targetCtx.stroke();
+      }
+
+      targetCtx.fillStyle = pants ? pants.color : bear.furDark;
+      targetCtx.beginPath();
+      targetCtx.ellipse(-9, 16 + legSwing * 0.5, 6.5, 7.5, 0, 0, Math.PI * 2);
+      targetCtx.ellipse(9, 16 - legSwing * 0.5, 6.5, 7.5, 0, 0, Math.PI * 2);
+      targetCtx.fill();
+
+      if (pants) {
+        targetCtx.strokeStyle = pants.accent;
+        targetCtx.lineWidth = 1.5;
+        targetCtx.strokeRect(-13, 12 + legSwing * 0.5, 8, 5);
+        targetCtx.strokeRect(5, 12 - legSwing * 0.5, 8, 5);
+      }
+
+      targetCtx.fillStyle = bear.belly;
+      targetCtx.beginPath();
+      targetCtx.ellipse(0, 6, 16, 15, 0, 0, Math.PI * 2);
+      targetCtx.fill();
+
+      if (!armor && !top) {
+        targetCtx.fillStyle = bear.band;
+        targetCtx.beginPath();
+        targetCtx.ellipse(0, 7, 16, 6, 0, 0, Math.PI * 2);
+        targetCtx.fill();
+      }
+
+      if (top) {
+        targetCtx.fillStyle = top.color;
+        targetCtx.beginPath();
+        targetCtx.ellipse(0, 5, 15.5, 11, 0, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.strokeStyle = top.accent;
+        targetCtx.lineWidth = 1.6;
+        targetCtx.stroke();
+      }
+
+      if (armor) {
+        targetCtx.fillStyle = armor.color;
+        targetCtx.beginPath();
+        targetCtx.rect(-15, -4, 30, 18);
+        targetCtx.fill();
+        targetCtx.strokeStyle = armor.accent;
+        targetCtx.lineWidth = 2;
+        targetCtx.strokeRect(-15, -4, 30, 18);
+        targetCtx.fillStyle = armor.accent;
+        targetCtx.fillRect(-10, 0, 3, 3);
+        targetCtx.fillRect(7, 0, 3, 3);
+      }
+
+      targetCtx.fillStyle = armor ? armor.color : top ? top.color : bear.furDark;
+      targetCtx.beginPath();
+      targetCtx.ellipse(-16, 4 - legSwing * 0.5, 6, 5, -0.4, 0, Math.PI * 2);
+      targetCtx.ellipse(16, 4 + legSwing * 0.5, 6, 5, 0.4, 0, Math.PI * 2);
+      targetCtx.fill();
+
+      if (weapon) {
+        targetCtx.save();
+        const thrustOffset = attacking ? 14 * dirFacing : 0;
+        targetCtx.translate(18 * dirFacing + thrustOffset, 2);
+        if (weapon.kind === "spear") {
+          targetCtx.rotate(attacking ? dirFacing * 1.15 : dirFacing * -0.25);
+          targetCtx.fillStyle = weapon.color;
+          targetCtx.fillRect(-2, -26, 4, 42);
+          targetCtx.fillStyle = weapon.blade;
+          targetCtx.beginPath();
+          targetCtx.moveTo(-5, -26);
+          targetCtx.lineTo(5, -26);
+          targetCtx.lineTo(0, -38);
+          targetCtx.closePath();
+          targetCtx.fill();
+        } else {
+          targetCtx.rotate(attacking ? dirFacing * 1.35 : dirFacing * -0.45);
+          targetCtx.fillStyle = weapon.blade;
+          targetCtx.beginPath();
+          targetCtx.moveTo(-2.5, 0);
+          targetCtx.lineTo(2.5, 0);
+          targetCtx.lineTo(0, -24);
+          targetCtx.closePath();
+          targetCtx.fill();
+          targetCtx.fillStyle = weapon.color;
+          targetCtx.fillRect(-6, -2, 12, 3);
+          targetCtx.fillStyle = "#495057";
+          targetCtx.fillRect(-2, 1, 4, 6);
+        }
+        targetCtx.restore();
+
+        if (attacking) {
+          targetCtx.strokeStyle = weapon.blade || "#ffd43b";
+          targetCtx.lineWidth = 3;
+          targetCtx.beginPath();
+          if (dirFacing > 0) {
+            targetCtx.arc(14, -4, 34, -0.9, 0.55);
+          } else {
+            targetCtx.arc(-14, -4, 34, Math.PI - 0.55, Math.PI + 0.9);
+          }
+          targetCtx.stroke();
+        }
+      }
+
+      targetCtx.save();
+      targetCtx.translate(0, -14);
+      targetCtx.rotate(dirFacing * Math.sin(swingPhase) * 0.05);
+
+      targetCtx.fillStyle = bear.furDark;
+      targetCtx.beginPath();
+      targetCtx.arc(-14, -12, 7, 0, Math.PI * 2);
+      targetCtx.arc(14, -12, 7, 0, Math.PI * 2);
+      targetCtx.fill();
+
+      targetCtx.fillStyle = bear.furLight;
+      targetCtx.beginPath();
+      targetCtx.arc(0, 0, 18, 0, Math.PI * 2);
+      targetCtx.fill();
+
+      targetCtx.fillStyle = "#e03131";
+      targetCtx.fillRect(-17, -11, 34, 4.5);
+
+      if (hat) {
+        if (hat.hatStyle === "cap") {
+          targetCtx.fillStyle = hat.color;
+          targetCtx.beginPath();
+          targetCtx.arc(0, -12, 15, Math.PI, 0);
+          targetCtx.fill();
+          targetCtx.fillRect(dirFacing > 0 ? -4 : -15, -15, 19, 4);
+        } else if (hat.hatStyle === "straw") {
+          targetCtx.fillStyle = hat.color;
+          targetCtx.beginPath();
+          targetCtx.ellipse(0, -13, 25, 5, 0, 0, Math.PI * 2);
+          targetCtx.fill();
+          targetCtx.beginPath();
+          targetCtx.arc(0, -14, 12, Math.PI, 0);
+          targetCtx.fill();
+          targetCtx.strokeStyle = hat.accent;
+          targetCtx.lineWidth = 2.5;
+          targetCtx.beginPath();
+          targetCtx.moveTo(-12, -15);
+          targetCtx.lineTo(12, -15);
+          targetCtx.stroke();
+        } else if (hat.hatStyle === "crown") {
+          drawCrownByTier(targetCtx, hat, -12);
+        }
+      }
+
+      targetCtx.fillStyle = bear.id === "polar" ? "#1e293b" : bear.furDark;
+      if (bear.id === "polar") {
+        targetCtx.beginPath();
+        targetCtx.arc(-6.5, -1, 3.3, 0, Math.PI * 2);
+        targetCtx.arc(6.5, -1, 3.3, 0, Math.PI * 2);
+        targetCtx.fill();
+      } else {
+        targetCtx.beginPath();
+        targetCtx.ellipse(-6.5, -1, 4.5, 6, -0.2, 0, Math.PI * 2);
+        targetCtx.ellipse(6.5, -1, 4.5, 6, 0.2, 0, Math.PI * 2);
+        targetCtx.fill();
+      }
+
+      targetCtx.fillStyle = bear.eyeWhite;
+      targetCtx.beginPath();
+      targetCtx.arc(-5.5, -2.5, 1.5, 0, Math.PI * 2);
+      targetCtx.arc(7.5, -2.5, 1.5, 0, Math.PI * 2);
+      targetCtx.fill();
+
+      targetCtx.fillStyle = bear.nose;
+      targetCtx.beginPath();
+      targetCtx.ellipse(0, 4, 2.8, 2, 0, 0, Math.PI * 2);
+      targetCtx.fill();
+
+      targetCtx.strokeStyle = bear.nose;
+      targetCtx.lineWidth = 1.8;
+      targetCtx.beginPath();
+      targetCtx.arc(0, 6, 4.2, 0.15 * Math.PI, 0.85 * Math.PI);
+      targetCtx.stroke();
+
+      targetCtx.restore();
+
+      if (showShield) {
+        targetCtx.strokeStyle = "#4dabf7";
+        targetCtx.fillStyle = "rgba(77, 171, 247, 0.16)";
+        targetCtx.lineWidth = 3;
+        targetCtx.beginPath();
+        targetCtx.arc(0, 0, 32, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.stroke();
+      }
+
+      targetCtx.restore();
+    }
+
+    function drawPreviewPandita() {
+      pctx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
+      pctx.save();
+      pctx.translate(71, 64);
+      pctx.scale(1.28, 1.28);
+      drawPanditaCharacter(pctx, 0, 0, 0, 1, false, getEffectiveEquipped(), false);
+      pctx.restore();
+    }
+
+    function drawItem(item) {
+      const lv = currentLevel;
+      ctx.save();
+      ctx.translate(item.x, item.y);
+      ctx.rotate(item.rot);
+
+      if (item.type === "bambu") {
+        ctx.fillStyle = lv.bambuColor;
+        ctx.fillRect(-5, -15, 10, 30);
+        ctx.strokeStyle = lv.bambuBorder;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(-5, -15, 10, 30);
+        ctx.beginPath();
+        ctx.moveTo(-5, -4); ctx.lineTo(5, -4);
+        ctx.moveTo(-5, 6); ctx.lineTo(5, 6);
+        ctx.stroke();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.globalAlpha = 0.7;
+        ctx.beginPath();
+        ctx.ellipse(9, -8, 7, 3.5, -0.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      } else if (item.type === "moneda") {
+        ctx.fillStyle = "#ffd43b";
+        ctx.beginPath();
+        ctx.arc(0, 0, 14, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#f59f00";
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.fillStyle = "#fff3bf";
+        ctx.fillRect(-2.5, -7, 5, 14);
+      } else if (item.type === "manzana") {
+        ctx.fillStyle = "#fa5252";
+        ctx.beginPath();
+        ctx.arc(0, 2, 14, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#ffe066";
+        ctx.beginPath();
+        ctx.arc(-4, -2, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#5c3c24";
+        ctx.fillRect(-1.5, -15, 3, 6);
+      } else if (item.type === "dorado") {
+        ctx.fillStyle = "#ffd43b";
+        ctx.beginPath();
+        ctx.moveTo(0, -16);
+        ctx.lineTo(13, 0);
+        ctx.lineTo(0, 16);
+        ctx.lineTo(-13, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "#fff3bf";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      } else if (item.type === "estrella") {
+        ctx.fillStyle = "#74c0fc";
+        ctx.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const rad = i % 2 === 0 ? 16 : 7;
+          const ang = (i * Math.PI) / 5 - Math.PI / 2;
+          const px = Math.cos(ang) * rad;
+          const py = Math.sin(ang) * rad;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+      } else if (item.type === "escudo") {
+        ctx.fillStyle = "#339af0";
+        ctx.beginPath();
+        ctx.arc(0, 0, 14, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#d0ebff";
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 13px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("S", 0, 1);
+      } else if (item.type === "pua") {
+        ctx.fillStyle = lv.hazardColor;
+        ctx.beginPath();
+        ctx.moveTo(0, -21);
+        ctx.lineTo(17, 15);
+        ctx.lineTo(0, 9);
+        ctx.lineTo(-17, 15);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = lv.hazardDark;
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+      } else if (item.type === "sierra") {
+        ctx.fillStyle = lv.hazardColor;
+        ctx.strokeStyle = lv.hazardDark;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        const teeth = 8;
+        for (let i = 0; i < teeth * 2; i++) {
+          const rad = i % 2 === 0 ? 21 : 12;
+          const ang = (i * Math.PI) / teeth;
+          const px = Math.cos(ang) * rad;
+          const py = Math.sin(ang) * rad;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#fff9db";
+        ctx.beginPath();
+        ctx.arc(0, 0, 6, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (item.type === "meteoro") {
+        ctx.fillStyle = lv.hazardColor;
+        ctx.beginPath();
+        ctx.arc(0, 0, 18, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = lv.hazardDark;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+      } else if (item.type === "carambano") {
+        ctx.fillStyle = lv.hazardColor;
+        ctx.beginPath();
+        ctx.moveTo(0, 22);
+        ctx.lineTo(-13, -14);
+        ctx.lineTo(13, -14);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = lv.hazardDark;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = lv.hazardColor;
+        ctx.beginPath();
+        ctx.arc(0, 0, item.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = lv.hazardDark;
+        ctx.beginPath();
+        ctx.arc(-5, -4, 5.5, 0, Math.PI * 2);
+        ctx.arc(6, 5, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    function update(dt) {
+      if (screenState !== "playing" || gameOver || isPaused || showIntroGuide) return;
+      elapsed += dt;
+      if (bannerTimer > 0) bannerTimer = Math.max(0, bannerTimer - dt);
+      if (hazardMiniAlertTimer > 0) hazardMiniAlertTimer = Math.max(0, hazardMiniAlertTimer - dt);
+      if (magnetTimer > 0) magnetTimer = Math.max(0, magnetTimer - dt);
+      if (slowTimer > 0) slowTimer = Math.max(0, slowTimer - dt);
+      if (doubleBambooTimer > 0) doubleBambooTimer = Math.max(0, doubleBambooTimer - dt);
+      if (eventRainTimer > 0) eventRainTimer = Math.max(0, eventRainTimer - dt);
+      if (attackAnimTimer > 0) attackAnimTimer = Math.max(0, attackAnimTimer - dt);
+      if (attackCooldownTimer > 0) attackCooldownTimer = Math.max(0, attackCooldownTimer - dt);
+
+      syncSkillHudUI();
+
+      let dir = touchDir;
+      if (keys["arrowleft"] || keys["a"]) dir -= 1;
+      if (keys["arrowright"] || keys["d"]) dir += 1;
+
+      if (dir !== 0) {
+        facing = dir;
+        walkPhase += dt * 15;
+      } else {
+        walkPhase = 0;
+      }
+
+      const mult = combo >= 5 ? 2 : 1;
+      const speedBoost = combo >= 5 ? 1.2 : 1;
+      pandita.x += dir * pandita.speed * speedBoost * dt;
+      pandita.x = Math.max(38, Math.min(canvas.width - 38, pandita.x));
+
+      spawnTimer -= dt;
+      const rainFactor = eventRainTimer > 0 ? 0.72 : 1.0;
+      const intervalo = Math.max(0.24, ((0.84 - score * 0.00025) / currentLevel.speedScale) * rainFactor);
+      if (spawnTimer <= 0) {
+        spawnItem();
+        spawnTimer = intervalo;
+      }
+
+      for (let i = items.length - 1; i >= 0; i--) {
+        const it = items[i];
+        const slowFactor = slowTimer > 0 ? 0.45 : 1.0;
+        it.y += it.vy * slowFactor * dt;
+        it.rot += it.vRot * dt;
+
+        if (magnetTimer > 0 && it.type === "moneda") {
+          const dx = pandita.x - it.x;
+          const dy = (pandita.y - 4) - it.y;
+          const dMag = Math.hypot(dx, dy) || 1;
+          if (dMag < 250) {
+            it.x += (dx / dMag) * 320 * dt;
+            it.y += (dy / dMag) * 320 * dt;
+          }
+        }
+
+        const dist = Math.hypot(it.x - pandita.x, it.y - (pandita.y - 4));
+        if (dist < it.r + pandita.r) {
+          if (it.type === "bambu") {
+            bambooCaughtInRun++;
+            if (bambooCaughtInRun >= 20) unlockAchievement("bambu_20");
+            if (bambooCaughtInRun >= 50) unlockAchievement("bambu_50");
+            combo += doubleBambooTimer > 0 ? 2 : 1;
+            const dMult = doubleBambooTimer > 0 ? 2 : 1;
+            const pts = 10 * mult * dMult;
+            score += pts;
+            const expGain = 10 * dMult;
+            gainCharacterExp(expGain);
+            runExpEarned += expGain;
+            sfx.bambu(combo);
+            spawnParticles(it.x, it.y, currentLevel.bambuColor, 9);
+            spawnPopup(it.x, it.y - 10, "+" + pts, "#8ce99a");
+            checkLevelUp();
+            evaluateLiveMissions();
+          } else if (it.type === "moneda") {
+            const coinGain = mult >= 2 ? 2 : 1;
+            runCoins += coinGain;
+            playerProfile.coins += coinGain;
+            gainCharacterExp(8);
+            runExpEarned += 8;
+            saveProfile(currentPlayer, playerProfile);
+            checkCoinAchievements();
+            evaluateLiveMissions();
+            sfx.moneda();
+            spawnParticles(it.x, it.y, "#ffd43b", 10);
+            spawnPopup(it.x, it.y - 10, "+" + coinGain + " 🪙", "#ffd43b");
+          } else if (it.type === "manzana" || it.type === "dorado" || it.type === "estrella") {
+            combo++;
+            const basePts = it.type === "manzana" ? 30 : it.type === "dorado" ? 25 : 40;
+            const pts = basePts * mult;
+            score += pts;
+            gainCharacterExp(20);
+            runExpEarned += 20;
+            sfx.dorado();
+            spawnParticles(it.x, it.y, "#ffd43b", 12);
+            spawnPopup(it.x, it.y - 10, "+" + pts + "!", "#ffd43b");
+            checkLevelUp();
+            evaluateLiveMissions();
+          } else if (it.type === "escudo") {
+            hasShield = true;
+            gainCharacterExp(15);
+            runExpEarned += 15;
+            evaluateLiveMissions();
+            sfx.escudo();
+            spawnParticles(it.x, it.y, "#4dabf7", 12);
+            spawnPopup(it.x, it.y - 10, "ESCUDO!", "#74c0fc");
+          } else {
+            combo = 0;
+            if (hasShield) {
+              hasShield = false;
+              sfx.bloqueo();
+              spawnParticles(it.x, it.y, "#4dabf7", 14);
+              spawnPopup(it.x, it.y - 10, "BLOQUEADO", "#a5d8ff");
+            } else {
+              lives--;
+              sfx.golpe();
+              spawnParticles(it.x, it.y, currentLevel.hazardColor, 14);
+              spawnPopup(it.x, it.y - 10, "¡AUCH!", "#ff8787");
+              if (lives <= 0) finishRun();
+            }
+          }
+          items.splice(i, 1);
+          continue;
+        }
+
+        if (it.y > GROUND_Y + 6) {
+          if (it.type === "bambu" || it.type === "manzana" || it.type === "dorado" || it.type === "estrella") {
+            combo = 0;
+          }
+          spawnParticles(it.x, GROUND_Y, isHazardType(it.type) ? currentLevel.hazardColor : currentLevel.bambuColor, 5);
+          items.splice(i, 1);
+        }
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 320 * dt;
+        p.life -= dt;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+
+      for (let i = popups.length - 1; i >= 0; i--) {
+        const pop = popups[i];
+        pop.y -= 45 * dt;
+        pop.life -= dt;
+        if (pop.life <= 0) popups.splice(i, 1);
+      }
+    }
+
+    function render() {
+      drawBackground();
+
+      for (const it of items) drawItem(it);
+      drawPanditaCharacter(ctx, pandita.x, pandita.y, walkPhase, facing, hasShield, null, attackAnimTimer > 0);
+
+      for (const p of particles) {
+        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+      }
+      ctx.globalAlpha = 1;
+
+      ctx.font = "bold 15px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      for (const pop of popups) {
+        ctx.globalAlpha = Math.min(1, pop.life * 1.5);
+        ctx.fillStyle = pop.color;
+        ctx.fillText(pop.text, pop.x, pop.y);
+      }
+      ctx.globalAlpha = 1;
+
+      const prog = normalizeCharacterProgress(playerProfile.charProgress);
+
+      ctx.fillStyle = "rgba(10, 15, 12, 0.38)";
+      ctx.fillRect(12, 12, 192, 114);
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.18)";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(12, 12, 192, 114);
+
+      ctx.fillStyle = "#8ce99a";
+      ctx.font = "bold 11px system-ui, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("Nv." + prog.level + " · " + getActiveTitleLabel(), 20, 27);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 15px system-ui, sans-serif";
+      ctx.fillText("Puntos: " + score, 20, 46);
+
+      ctx.fillStyle = "#ffd43b";
+      ctx.font = "bold 13px system-ui, sans-serif";
+      ctx.fillText("Monedas: 🪙 " + playerProfile.coins, 20, 64);
+
+      ctx.fillStyle = "#ff6b6b";
+      ctx.font = "bold 14px system-ui, sans-serif";
+      ctx.fillText("Vidas: " + "♥".repeat(Math.max(0, lives)), 20, 83);
+
+      if (combo >= 5) {
+        ctx.fillStyle = "#ffd43b";
+        ctx.font = "bold 11px system-ui, sans-serif";
+        ctx.fillText("¡RACHA x2! (" + combo + ") · +" + runExpEarned + " EXP", 20, 102);
+      } else {
+        ctx.fillStyle = "#d3f9d8";
+        ctx.font = "11px system-ui, sans-serif";
+        ctx.fillText("Racha: " + combo + "/5 · +" + runExpEarned + " EXP", 20, 102);
+      }
+
+      const expNeeded = prog.level >= MAX_CHAR_LEVEL ? 1 : getExpNeededForLevel(prog.level);
+      const expRatio = prog.level >= MAX_CHAR_LEVEL ? 1 : Math.min(1, prog.exp / expNeeded);
+      ctx.fillStyle = "rgba(255,255,255,0.16)";
+      ctx.fillRect(20, 110, 176, 6);
+      ctx.fillStyle = "#51cf66";
+      ctx.fillRect(20, 110, 176 * expRatio, 6);
+
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 15px system-ui, sans-serif";
+      ctx.fillText("Escenario Nv." + currentLevel.nivel, canvas.width - 16, 62);
+      ctx.fillStyle = "#ffe066";
+      ctx.font = "12px system-ui, sans-serif";
+      ctx.fillText(currentLevel.nombre, canvas.width - 16, 80);
+
+      let buffY = 98;
+      if (eventRainTimer > 0) {
+        ctx.fillStyle = "#ffd43b";
+        ctx.font = "bold 11px system-ui, sans-serif";
+        ctx.fillText("🌧️ Lluvia (" + eventRainTimer.toFixed(1) + "s)", canvas.width - 16, buffY);
+        buffY += 15;
+      }
+      if (magnetTimer > 0) {
+        ctx.fillStyle = "#ffa8a8";
+        ctx.font = "bold 11px system-ui, sans-serif";
+        ctx.fillText("🧲 Imán (" + magnetTimer.toFixed(1) + "s)", canvas.width - 16, buffY);
+        buffY += 15;
+      }
+      if (slowTimer > 0) {
+        ctx.fillStyle = "#d0bfff";
+        ctx.font = "bold 11px system-ui, sans-serif";
+        ctx.fillText("⏳ Lento (" + slowTimer.toFixed(1) + "s)", canvas.width - 16, buffY);
+        buffY += 15;
+      }
+      if (doubleBambooTimer > 0) {
+        ctx.fillStyle = "#96f2d7";
+        ctx.font = "bold 11px system-ui, sans-serif";
+        ctx.fillText("🎋 x2 (" + doubleBambooTimer.toFixed(1) + "s)", canvas.width - 16, buffY);
+        buffY += 15;
+      }
+      if (muted) {
+        ctx.fillStyle = "#ffd43b";
+        ctx.font = "bold 11.5px system-ui, sans-serif";
+        ctx.fillText("SONIDO OFF (M)", canvas.width - 16, buffY);
+      }
+
+      if (screenState === "playing" && !isPaused && !showIntroGuide && hazardMiniAlertTimer > 0 && !gameOver) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, hazardMiniAlertTimer);
+        const pillW = 276;
+        const pillH = 28;
+        const pillX = canvas.width / 2 - pillW / 2;
+        const pillY = 140;
+
+        ctx.fillStyle = "rgba(18, 22, 20, 0.88)";
+        ctx.fillRect(pillX, pillY, pillW, pillH);
+        ctx.strokeStyle = currentLevel.hazardColor;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(pillX, pillY, pillW, pillH);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 12px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(hazardMiniAlertText, canvas.width / 2, pillY + pillH / 2 + 0.5);
+        ctx.restore();
+      }
+
+      if (screenState === "playing" && !isPaused && !showIntroGuide && bannerTimer > 0 && !gameOver) {
+        ctx.globalAlpha = Math.min(1, bannerTimer);
+        const boxH = lastBonusText ? 94 : 74;
+        ctx.fillStyle = "rgba(0, 0, 0, 0.72)";
+        ctx.fillRect(50, 205, canvas.width - 100, boxH);
+        ctx.strokeStyle = "#ffd43b";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(50, 205, canvas.width - 100, boxH);
+
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#ffd43b";
+        ctx.font = "bold 24px system-ui, sans-serif";
+        ctx.fillText("NIVEL " + currentLevel.nivel, canvas.width / 2, 236);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "15px system-ui, sans-serif";
+        ctx.fillText(currentLevel.nombre, canvas.width / 2, 260);
+        if (lastBonusText) {
+          ctx.fillStyle = "#8ce99a";
+          ctx.font = "bold 14px system-ui, sans-serif";
+          ctx.fillText(lastBonusText, canvas.width / 2, 284);
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      if (screenState === "playing" && gameOver) {
+        ctx.fillStyle = "rgba(0, 0, 0, 0.82)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.textAlign = "center";
+        ctx.font = "bold 34px system-ui, sans-serif";
+        ctx.fillText("¡Fin del juego!", canvas.width / 2, 210);
+
+        ctx.fillStyle = "#8ce99a";
+        ctx.font = "bold 17px system-ui, sans-serif";
+        ctx.fillText("Jugador: " + currentPlayer + " · Personaje Nv." + prog.level, canvas.width / 2, 246);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "21px system-ui, sans-serif";
+        ctx.fillText("Puntaje final: " + score, canvas.width / 2, 278);
+
+        ctx.fillStyle = "#96f2d7";
+        ctx.font = "bold 16px system-ui, sans-serif";
+        ctx.fillText("EXP ganada en partida: +" + runExpEarned + " EXP", canvas.width / 2, 308);
+
+        ctx.fillStyle = "#ffd43b";
+        ctx.font = "bold 17px system-ui, sans-serif";
+        ctx.fillText("Monedas ganadas: +" + runCoins + " 🪙 (Total: " + playerProfile.coins + ")", canvas.width / 2, 338);
+
+        ctx.font = "15px system-ui, sans-serif";
+        ctx.fillStyle = "#8ce99a";
+        ctx.fillText("Haz clic o presiona R para reiniciar", canvas.width / 2, 382);
+
+        ctx.fillStyle = "#b7d4be";
+        ctx.font = "13px system-ui, sans-serif";
+        ctx.fillText("Presiona ESC para salir al menú", canvas.width / 2, 408);
+      }
+    }
+
+    try {
+      const savedName = localStorage.getItem(LAST_NAME_KEY);
+      if (savedName) {
+        playerNameInput.value = savedName;
+        currentPlayer = savedName;
+        playerProfile = loadProfile(savedName);
+        checkCoinAchievements();
+        checkEquippedCountAchievement();
+        evaluateLiveMissions();
+      }
+    } catch (e) {}
+
+    syncBearButtonsUI();
+    renderCharacterLevelUI();
+    renderTitlesUI();
+    renderMissionsUI();
+    renderAchievementsUI();
+    renderScoresUI();
+    renderShopUI();
+    resetGame(false);
+
+    let lastTime = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      update(dt);
+      render();
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
